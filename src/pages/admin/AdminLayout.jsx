@@ -3,6 +3,7 @@ import { useAuth } from "../../Auth/useAuth";
 import { useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import Contactos from "./Contactos/Contactos";
+import Bachilleratos from "./bachillerato/Bachilleratos"; 
 import Usuarios from "./Usuarios/Usuarios";
 import Inscripciones from "./Inscripciones/Inscripciones";
 import Carreras from "./Carreras/Carreras";
@@ -103,6 +104,12 @@ export default function AdminLayout() {
               >
                 Contactos
               </button>
+                <button
+                className={`main-tab ${activeTab === "bachilleratos" ? "active" : ""}`}
+                onClick={() => setActiveTab("bachilleratos")}
+              >
+                Bachilleratos
+              </button>
               <button
                 className={`main-tab ${activeTab === "inscripciones" ? "active" : ""}`}
                 onClick={() => setActiveTab("inscripciones")}
@@ -138,6 +145,7 @@ export default function AdminLayout() {
             {/* Contenido por Tab */}
             {activeTab === "contactos" && <Contactos />}
             {activeTab === "inscripciones" && <Inscripciones />}
+            {activeTab === "bachilleratos" && <Bachilleratos />}
             {isAdmin && activeTab === "usuarios" && <Usuarios />}
             {isAdmin && activeTab === "noticias" && <Noticias />}
             {isAdmin && activeTab === "carreras" && <Carreras />}

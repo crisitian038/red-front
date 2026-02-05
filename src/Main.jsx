@@ -2,6 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { AuthProvider } from "./Auth/AuthContext";
+import "./assets/styles/global.css";
+
 
 // Global error handler
 window.addEventListener("error", (event) => {

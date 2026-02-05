@@ -18,3 +18,4 @@ export const obtenerBachilleratoPorEstado = async (estado) => {
   );
   return response.data;
 };
+

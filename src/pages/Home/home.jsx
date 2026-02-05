@@ -131,10 +131,12 @@ export default function Home() {
 
         <div style={{ position: "relative", zIndex: 1, maxWidth: "900px", margin: "0 auto" }}>
           <h1 style={{ fontSize: "2.6rem", lineHeight: 1.05, marginBottom: "18px", fontWeight: 800, color: "#e8fbfa" }}>
-            Bienvenido a Red Educativa México
+            Titulación por Experiencia Laboral en México.
           </h1>
           <p style={{ fontSize: "1.125rem", marginBottom: "30px", opacity: 0.9, color: "rgba(232, 251, 250, 0.9)" }}>
-            CONVIERTE TU EXPERIENCIA PROFESIONALEN UNA VENTAJA COMPETITIVA
+            Promovemos la calidad educativa a través de procesos de
+evaluación confiables, válidos y pertinentes para el desarrollo del
+país.
           </p>
           {/*
           <div style={{ display: "flex", gap: "15px", justifyContent: "center", flexWrap: "wrap" }}>

@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
-import { getCarreras, crearCarrera, actualizarCarrera, eliminarCarrera } from "../../../api/carreras.api";
+import { 
+  getCarrerasAdmin, 
+  crearCarrera, 
+  actualizarCarrera, 
+  eliminarCarrera,
+  cambiarEstadoCarrera 
+} from "../../../api/carreras.api";
 import { exportToExcel, exportToPDF } from "../../../utils/exportUtils";
 
 export default function Carreras() {
@@ -15,6 +21,8 @@ export default function Carreras() {
     modalidad: "Presencial",
     activa: true
   });
+  
+  const [filtroEstado, setFiltroEstado] = useState("TODAS");
 
   useEffect(() => {
     cargarCarreras();
@@ -23,20 +31,41 @@ export default function Carreras() {
   const cargarCarreras = async () => {
     try {
       setLoading(true);
-      const data = await getCarreras();
+      setError("");
+      console.log("🔄 Cargando carreras...");
+      
+      const data = await getCarrerasAdmin();
+      console.log("📋 Carreras cargadas:", data.length);
+      
+      const activas = data.filter(c => c.activa).length;
+      const inactivas = data.filter(c => !c.activa).length;
+      console.log(`📊 Estadísticas: ${activas} activas, ${inactivas} inactivas`);
+      
       setCarreras(data);
     } catch (err) {
-      setError("Error al cargar carreras");
+      console.error("❌ Error cargando carreras:", err);
+      setError("Error al cargar carreras: " + (err.response?.data?.message || err.message));
     } finally {
       setLoading(false);
     }
   };
 
+  const carrerasFiltradas = carreras.filter(carrera => {
+    if (filtroEstado === "TODAS") return true;
+    if (filtroEstado === "ACTIVAS") return carrera.activa === true;
+    if (filtroEstado === "INACTIVAS") return carrera.activa === false;
+    return true;
+  });
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    const newValue = type === "checkbox" ? checked : value;
+    
+    console.log(`✏️ Campo ${name} cambiado a:`, newValue);
+    
     setFormData({
       ...formData,
-      [name]: type === "checkbox" ? checked : value
+      [name]: newValue
     });
   };
 
@@ -53,20 +82,28 @@ export default function Carreras() {
       setError("");
       setSuccess("");
 
+      console.log("🚀 Enviando formulario:", formData);
+
       if (editingId) {
         await actualizarCarrera(editingId, formData);
-        setSuccess("Carrera actualizada correctamente");
+        setSuccess(`Carrera "${formData.nombre}" actualizada correctamente`);
       } else {
         await crearCarrera(formData);
-        setSuccess("Carrera creada correctamente");
+        setSuccess(`Carrera "${formData.nombre}" creada correctamente`);
       }
 
       setFormData({ nombre: "", descripcion: "", modalidad: "Presencial", activa: true });
       setEditingId(null);
       setShowForm(false);
+      
       await cargarCarreras();
+      
     } catch (err) {
-      console.error("❌ Error completo:", err);
+      console.error("❌ Error completo al guardar:", {
+        error: err,
+        response: err.response?.data,
+        status: err.response?.status
+      });
       const errorMsg = err.response?.data?.message || err.message || "Error al guardar carrera";
       setError(errorMsg);
     } finally {
@@ -75,14 +112,39 @@ export default function Carreras() {
   };
 
   const handleEdit = (carrera) => {
+    console.log("✏️ Editando carrera:", carrera);
+    console.log("📊 Campo 'activa':", carrera.activa, "(tipo:", typeof carrera.activa + ")");
+    
     setFormData({
-      nombre: carrera.nombre,
-      descripcion: carrera.descripcion,
-      modalidad: carrera.modalidad,
-      activa: carrera.activa
+      nombre: carrera.nombre || "",
+      descripcion: carrera.descripcion || "",
+      modalidad: carrera.modalidad || "Presencial",
+      activa: Boolean(carrera.activa)
     });
+    
     setEditingId(carrera.id);
     setShowForm(true);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleToggleEstado = async (id, nuevoEstado) => {
+    if (window.confirm(`¿Estás seguro de querer ${nuevoEstado ? 'activar' : 'desactivar'} esta carrera?`)) {
+      try {
+        setLoading(true);
+        console.log(`🔄 Cambiando estado de carrera ${id} a: ${nuevoEstado}`);
+        
+        await cambiarEstadoCarrera(id, nuevoEstado);
+        
+        setSuccess(`Carrera ${nuevoEstado ? "activada" : "desactivada"} correctamente`);
+        await cargarCarreras();
+      } catch (err) {
+        console.error("❌ Error cambiando estado:", err);
+        setError("Error al cambiar estado de la carrera");
+      } finally {
+        setLoading(false);
+      }
+    }
   };
 
   const handleDelete = async (id) => {
@@ -93,6 +155,7 @@ export default function Carreras() {
         setSuccess("Carrera eliminada correctamente");
         await cargarCarreras();
       } catch (err) {
+        console.error("❌ Error eliminando carrera:", err);
         setError("Error al eliminar carrera");
       } finally {
         setLoading(false);
@@ -101,22 +164,24 @@ export default function Carreras() {
   };
 
   const handleCancel = () => {
+    console.log("❌ Cancelando edición");
     setFormData({ nombre: "", descripcion: "", modalidad: "Presencial", activa: true });
     setEditingId(null);
     setShowForm(false);
     setError("");
+    setSuccess("");
   };
 
   const handleExportarExcel = () => {
     try {
-      const dataExport = carreras.map(c => ({
+      const dataExport = carrerasFiltradas.map(c => ({
         Nombre: c.nombre,
         Descripción: c.descripcion,
         Modalidad: c.modalidad,
         "Activa": c.activa ? "Sí" : "No",
         "Solicitudes": c.solicitudes || 0
       }));
-      exportToExcel(dataExport, "carreras", "Carreras");
+      exportToExcel(dataExport, `carreras_${filtroEstado.toLowerCase()}`, `Carreras (${filtroEstado})`);
     } catch (err) {
       alert("Error al exportar a Excel");
     }
@@ -124,18 +189,22 @@ export default function Carreras() {
 
   const handleExportarPDF = () => {
     try {
-      const dataExport = carreras.map(c => ({
+      const dataExport = carrerasFiltradas.map(c => ({
         Nombre: c.nombre,
         Descripción: c.descripcion,
         Modalidad: c.modalidad,
         "Activa": c.activa ? "Sí" : "No",
         "Solicitudes": c.solicitudes || 0
       }));
-      exportToPDF(dataExport, "carreras", "Reporte de Carreras");
+      exportToPDF(dataExport, `carreras_${filtroEstado.toLowerCase()}`, `Reporte de Carreras (${filtroEstado})`);
     } catch (err) {
       alert("Error al exportar a PDF");
     }
   };
+
+  const totalCarreras = carreras.length;
+  const carrerasActivas = carreras.filter(c => c.activa).length;
+  const carrerasInactivas = carreras.filter(c => !c.activa).length;
 
   return (
     <div style={{ padding: "30px" }}>
@@ -170,6 +239,7 @@ export default function Carreras() {
           </div>
         )}
 
+        {/* Controles principales */}
         <div style={{ display: "flex", gap: "10px", marginBottom: "20px", flexWrap: "wrap" }}>
           <button
             onClick={() => setShowForm(!showForm)}
@@ -185,44 +255,137 @@ export default function Carreras() {
           >
             <i className="fas fa-plus"></i> {editingId ? "Editando..." : "Nueva Carrera"}
           </button>
-          <button
-            onClick={handleExportarExcel}
-            style={{
-              background: "#4CAF50",
-              color: "white",
-              padding: "10px 20px",
-              border: "none",
-              borderRadius: "6px",
-              cursor: "pointer"
-            }}
-          >
-            <i className="fas fa-file-excel"></i> Excel
-          </button>
-          <button
-            onClick={handleExportarPDF}
-            style={{
-              background: "#f44336",
-              color: "white",
-              padding: "10px 20px",
-              border: "none",
-              borderRadius: "6px",
-              cursor: "pointer"
-            }}
-          >
-            <i className="fas fa-file-pdf"></i> PDF
-          </button>
+          
+          {/* Filtros */}
+          <div style={{ display: "flex", gap: "5px", marginLeft: "20px" }}>
+            <button
+              onClick={() => setFiltroEstado("TODAS")}
+              style={{
+                background: filtroEstado === "TODAS" ? "#333" : "#eee",
+                color: filtroEstado === "TODAS" ? "white" : "#333",
+                padding: "10px 15px",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              Todas ({totalCarreras})
+            </button>
+            <button
+              onClick={() => setFiltroEstado("ACTIVAS")}
+              style={{
+                background: filtroEstado === "ACTIVAS" ? "#4CAF50" : "#eee",
+                color: filtroEstado === "ACTIVAS" ? "white" : "#333",
+                padding: "10px 15px",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              Activas ({carrerasActivas})
+            </button>
+            <button
+              onClick={() => setFiltroEstado("INACTIVAS")}
+              style={{
+                background: filtroEstado === "INACTIVAS" ? "#f44336" : "#eee",
+                color: filtroEstado === "INACTIVAS" ? "white" : "#333",
+                padding: "10px 15px",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              Inactivas ({carrerasInactivas})
+            </button>
+          </div>
+          
+          {/* Botones de exportación */}
+          <div style={{ marginLeft: "auto", display: "flex", gap: "10px" }}>
+            <button
+              onClick={handleExportarExcel}
+              style={{
+                background: "#4CAF50",
+                color: "white",
+                padding: "10px 20px",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              <i className="fas fa-file-excel"></i> Excel
+            </button>
+            <button
+              onClick={handleExportarPDF}
+              style={{
+                background: "#f44336",
+                color: "white",
+                padding: "10px 20px",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              <i className="fas fa-file-pdf"></i> PDF
+            </button>
+            <button
+              onClick={cargarCarreras}
+              style={{
+                background: "#2196F3",
+                color: "white",
+                padding: "10px 20px",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              <i className="fas fa-sync-alt"></i> Actualizar
+            </button>
+          </div>
         </div>
 
+        {/* Estadísticas */}
+        <div style={{
+          background: "#f5f5f5",
+          padding: "10px 15px",
+          borderRadius: "6px",
+          marginBottom: "15px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }}>
+          <div>
+            <strong>Mostrando:</strong> {carrerasFiltradas.length} de {totalCarreras} carreras
+            <span style={{ marginLeft: "20px" }}>
+              <span style={{ color: "#4CAF50" }}>Activas: {carrerasActivas}</span>
+              <span style={{ marginLeft: "10px", color: "#f44336" }}>Inactivas: {carrerasInactivas}</span>
+            </span>
+          </div>
+          <div>
+            <span style={{
+              background: filtroEstado === "TODAS" ? "#333" : 
+                         filtroEstado === "ACTIVAS" ? "#4CAF50" : "#f44336",
+              color: "white",
+              padding: "5px 10px",
+              borderRadius: "4px",
+              fontSize: "0.9rem"
+            }}>
+              Filtro: {filtroEstado}
+            </span>
+          </div>
+        </div>
+
+        {/* Formulario */}
         {showForm && (
           <div style={{
             background: "white",
             padding: "20px",
             borderRadius: "8px",
             marginBottom: "20px",
-            border: "2px solid var(--azul-oscuro)"
+            border: "2px solid var(--azul-oscuro)",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
           }}>
-            <h3 style={{ marginTop: 0 }}>
-              {editingId ? "Editar Carrera" : "Nueva Carrera"}
+            <h3 style={{ marginTop: 0, color: "var(--azul-oscuro)" }}>
+              {editingId ? "✏️ Editar Carrera" : "🆕 Nueva Carrera"}
             </h3>
             <form onSubmit={handleSubmit}>
               <div style={{ marginBottom: "15px" }}>
@@ -242,6 +405,7 @@ export default function Carreras() {
                     borderRadius: "6px",
                     boxSizing: "border-box"
                   }}
+                  placeholder="Ej: Ingeniería en Sistemas"
                 />
               </div>
 
@@ -261,6 +425,7 @@ export default function Carreras() {
                     borderRadius: "6px",
                     boxSizing: "border-box"
                   }}
+                  placeholder="Describe la carrera..."
                 />
               </div>
 
@@ -285,16 +450,42 @@ export default function Carreras() {
                 </select>
               </div>
 
-              <div style={{ marginBottom: "15px" }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <div style={{ 
+                marginBottom: "20px",
+                padding: "15px",
+                background: formData.activa ? "#e8f5e9" : "#ffebee",
+                borderRadius: "8px",
+                border: `2px solid ${formData.activa ? "#4CAF50" : "#f44336"}`
+              }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
                   <input
                     type="checkbox"
                     name="activa"
                     checked={formData.activa}
                     onChange={handleChange}
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      cursor: "pointer"
+                    }}
                   />
-                  Activa
+                  <span style={{
+                    fontWeight: "600",
+                    color: formData.activa ? "#2e7d32" : "#c62828"
+                  }}>
+                    {formData.activa ? "✅ ACTIVA" : "❌ INACTIVA"}
+                  </span>
                 </label>
+                <div style={{
+                  fontSize: "0.9rem",
+                  color: "#666",
+                  marginTop: "8px",
+                  marginLeft: "30px"
+                }}>
+                  {formData.activa 
+                    ? "Esta carrera será visible para los estudiantes" 
+                    : "Esta carrera NO será visible para los estudiantes"}
+                </div>
               </div>
 
               <div style={{ display: "flex", gap: "10px" }}>
@@ -308,10 +499,12 @@ export default function Carreras() {
                     border: "none",
                     borderRadius: "6px",
                     cursor: loading ? "not-allowed" : "pointer",
-                    opacity: loading ? 0.6 : 1
+                    opacity: loading ? 0.6 : 1,
+                    fontWeight: "600",
+                    flex: 1
                   }}
                 >
-                  {loading ? "Guardando..." : "Guardar"}
+                  {loading ? "⏳ Guardando..." : "💾 Guardar Carrera"}
                 </button>
                 <button
                   type="button"
@@ -322,10 +515,12 @@ export default function Carreras() {
                     padding: "10px 20px",
                     border: "none",
                     borderRadius: "6px",
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    fontWeight: "600",
+                    flex: 1
                   }}
                 >
-                  Cancelar
+                  ❌ Cancelar
                 </button>
               </div>
             </form>
@@ -355,83 +550,146 @@ export default function Carreras() {
             </tr>
           </thead>
           <tbody>
-            {loading && (
+            {loading && carreras.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ padding: "20px", textAlign: "center" }}>
-                  Cargando...
+                <td colSpan="6" style={{ padding: "40px", textAlign: "center", color: "#999" }}>
+                  <i className="fas fa-spinner fa-spin" style={{ marginRight: "10px" }}></i>
+                  Cargando carreras...
                 </td>
               </tr>
-            )}
-            {!loading && carreras.length === 0 && (
+            ) : !loading && carrerasFiltradas.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ padding: "20px", textAlign: "center", color: "#999" }}>
-                  No hay carreras registradas
+                <td colSpan="6" style={{ padding: "40px", textAlign: "center", color: "#999" }}>
+                  <i className="fas fa-inbox" style={{ fontSize: "2em", marginBottom: "10px", display: "block" }}></i>
+                  {filtroEstado === "TODAS" 
+                    ? "No hay carreras registradas" 
+                    : `No hay carreras ${filtroEstado.toLowerCase()}`}
+                  <br/>
+                  <button
+                    onClick={() => setShowForm(true)}
+                    style={{
+                      background: "var(--azul-oscuro)",
+                      color: "white",
+                      padding: "8px 16px",
+                      border: "none",
+                      borderRadius: "6px",
+                      cursor: "pointer",
+                      marginTop: "15px"
+                    }}
+                  >
+                    <i className="fas fa-plus"></i> Crear primera carrera
+                  </button>
                 </td>
               </tr>
-            )}
-            {carreras.map((carrera, idx) => (
+            ) : carrerasFiltradas.map((carrera, idx) => (
               <tr key={carrera.id} style={{
                 background: idx % 2 === 0 ? "#f9f9f9" : "white",
-                borderBottom: "1px solid #eee"
+                borderBottom: "1px solid #eee",
+                opacity: carrera.activa ? 1 : 0.8
               }}>
                 <td style={{ padding: "15px" }}>
-                  <strong>{carrera.nombre}</strong>
+                  <div style={{ fontWeight: "600" }}>{carrera.nombre}</div>
+                  {!carrera.activa && (
+                    <div style={{ fontSize: "0.8rem", color: "#f44336", marginTop: "3px" }}>
+                      <i className="fas fa-eye-slash"></i> No visible para estudiantes
+                    </div>
+                  )}
                 </td>
                 <td style={{ padding: "15px" }}>
-                  {carrera.descripcion ? carrera.descripcion.substring(0, 50) + "..." : "-"}
+                  {carrera.descripcion ? (
+                    <div title={carrera.descripcion}>
+                      {carrera.descripcion.substring(0, 80)}
+                      {carrera.descripcion.length > 80 ? "..." : ""}
+                    </div>
+                  ) : "-"}
                 </td>
                 <td style={{ padding: "15px", textAlign: "center" }}>
                   <span style={{
-                    background: carrera.modalidad === "Presencial" ? "#e3f2fd" : "#f3e5f5",
-                    padding: "5px 10px",
-                    borderRadius: "4px",
-                    fontSize: "0.9rem"
+                    background: carrera.modalidad === "Presencial" ? "#e3f2fd" : 
+                               carrera.modalidad === "En Línea" ? "#f3e5f5" : "#e8f5e9",
+                    color: carrera.modalidad === "Presencial" ? "#1565c0" : 
+                           carrera.modalidad === "En Línea" ? "#7b1fa2" : "#2e7d32",
+                    padding: "5px 12px",
+                    borderRadius: "20px",
+                    fontSize: "0.85rem",
+                    fontWeight: "500"
                   }}>
                     {carrera.modalidad}
                   </span>
                 </td>
                 <td style={{ padding: "15px", textAlign: "center" }}>
-                  <span style={{
-                    background: carrera.activa ? "#c8e6c9" : "#ffcccc",
-                    color: carrera.activa ? "#2e7d32" : "#c62828",
-                    padding: "5px 10px",
-                    borderRadius: "4px",
-                    fontSize: "0.9rem"
-                  }}>
-                    {carrera.activa ? "Activa" : "Inactiva"}
-                  </span>
-                </td>
-                <td style={{ padding: "15px", textAlign: "center" }}>
-                  {carrera.solicitudes || 0}
-                </td>
-                <td style={{ padding: "15px", textAlign: "center" }}>
                   <button
-                    onClick={() => handleEdit(carrera)}
+                    onClick={() => handleToggleEstado(carrera.id, !carrera.activa)}
                     style={{
-                      background: "var(--naranja)",
+                      background: carrera.activa ? "#f44336" : "#4CAF50",
                       color: "white",
                       padding: "6px 12px",
                       border: "none",
                       borderRadius: "4px",
                       cursor: "pointer",
-                      marginRight: "5px"
+                      marginBottom: "8px",
+                      width: "100px",
+                      fontWeight: "600"
                     }}
                   >
-                    Editar
+                    {carrera.activa ? "❌ Desactivar" : "✅ Activar"}
                   </button>
-                  <button
-                    onClick={() => handleDelete(carrera.id)}
-                    style={{
-                      background: "#f44336",
-                      color: "white",
-                      padding: "6px 12px",
-                      border: "none",
-                      borderRadius: "4px",
-                      cursor: "pointer"
-                    }}
-                  >
-                    Eliminar
-                  </button>
+                  <div style={{
+                    background: carrera.activa ? "#c8e6c9" : "#ffcccc",
+                    color: carrera.activa ? "#2e7d32" : "#c62828",
+                    padding: "4px 8px",
+                    borderRadius: "4px",
+                    fontSize: "0.85rem",
+                    fontWeight: "500"
+                  }}>
+                    {carrera.activa ? "ACTIVA" : "INACTIVA"}
+                  </div>
+                </td>
+                <td style={{ padding: "15px", textAlign: "center" }}>
+                  <div style={{
+                    fontSize: "1.2rem",
+                    fontWeight: "600",
+                    color: carrera.solicitudes > 0 ? "#4CAF50" : "#999"
+                  }}>
+                    {carrera.solicitudes || 0}
+                  </div>
+                  <div style={{ fontSize: "0.8rem", color: "#666" }}>
+                    solicitudes
+                  </div>
+                </td>
+                <td style={{ padding: "15px", textAlign: "center" }}>
+                  <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
+                    <button
+                      onClick={() => handleEdit(carrera)}
+                      style={{
+                        background: "#FF9800",
+                        color: "white",
+                        padding: "6px 12px",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        fontWeight: "500"
+                      }}
+                      title="Editar carrera"
+                    >
+                      <i className="fas fa-edit"></i> Editar
+                    </button>
+                    <button
+                      onClick={() => handleDelete(carrera.id)}
+                      style={{
+                        background: "#f44336",
+                        color: "white",
+                        padding: "6px 12px",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        fontWeight: "500"
+                      }}
+                      title="Eliminar carrera"
+                    >
+                      <i className="fas fa-trash"></i> Eliminar
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

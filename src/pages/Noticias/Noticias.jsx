@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SharedHeader from "../../components/SharedHeader";
 import SharedFooter from "../../components/SharedFooter";
-import { getNoticias } from "../../api/noticias.api";
+import { getNoticiasPublicadas } from "../../api/noticias.api";
 import "../../assets/styles/global.css";
 
 export default function Noticias() {
@@ -16,7 +16,7 @@ export default function Noticias() {
   useEffect(() => {
     const loadNoticias = async () => {
       try {
-        const data = await getNoticias();
+        const data = await getNoticiasPublicadas();
         setNoticias(data || []);
       } catch (error) {
         console.error("Error cargando noticias:", error);
@@ -24,7 +24,7 @@ export default function Noticias() {
       } finally {
         setLoading(false);
       }
-    };
+    };  
 
     loadNoticias();
   }, []);

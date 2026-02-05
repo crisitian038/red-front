@@ -104,7 +104,7 @@ export default function InscripcionModal({ carrera, onClose }) {
         boxShadow: "0 10px 40px rgba(0,0,0,0.2)"
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
-          <h2 style={{ color: "var(--azul-oscuro)", margin: 0 }}>Inscribirse en {carrera.titulo}</h2>
+          <h2 style={{ color: "var(--azul-oscuro)", margin: 0 }}>Inscribirse en {carrera.titulo || carrera.nombre}</h2>
           <button
             onClick={onClose}
             style={{
