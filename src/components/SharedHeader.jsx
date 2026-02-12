@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import "../assets/styles/navbar.css"; // Ajusta la ruta según tu estructura
 
 export default function SharedHeader() {
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -28,6 +30,14 @@ export default function SharedHeader() {
     }
   };
 
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+  };
+
   const navItems = [
     { label: "Inicio", path: "/" },
     { label: "Nosotros", path: "/nosotros" },
@@ -40,8 +50,7 @@ export default function SharedHeader() {
 
   const isActive = (path) => location.pathname === path;
 
-  /* ===== ESTILO BASE BOTONES ===== */
-  const actionButtonStyle = {
+   const actionButtonStyle = {
     display: "flex",
     alignItems: "center",
     gap: "8px",
@@ -55,68 +64,25 @@ export default function SharedHeader() {
   };
 
   return (
-    <header
-      style={{
-        background: "#ffffff",
-        position: "sticky",
-        top: 0,
-        zIndex: 2000,
-        boxShadow: "0 6px 20px rgba(0,0,0,0.08)",
-        borderBottom: "1px solid rgba(0,0,0,0.05)",
-      }}
-    >
+    <header className="shared-header">
       {/* TOP BAR */}
-      <div
-        style={{
-          background: "var(--azul-oscuro)",
-          color: "var(--blanco)",
-          padding: "8px 0",
-          fontSize: "0.85rem",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "0 20px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <div>
+      <div className="top-bar">
+        <div className="top-bar-container">
+          <div className="top-bar-left">
             <i className="fas fa-phone-alt"></i> 800 0440 189 |{" "}
-            <i className="fas fa-envelope"></i>{" "}
-            admin@rededucativamexico.org
+            <i className="fas fa-envelope"></i> admin@rededucativamexico.org
           </div>
 
-          <div style={{ display: "flex", gap: "12px" }}>
+          <div className="top-bar-right">
             {/* BOTÓN TEMA */}
-            <button
+            {/*<button
               onClick={toggleTheme}
               title="Cambiar tema"
-              style={{
-                ...actionButtonStyle,
-                background: "rgba(255,255,255,0.18)",
-                border: "1px solid rgba(255,255,255,0.35)",
-                color: "white",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background =
-                  "rgba(255,255,255,0.28)";
-                e.currentTarget.style.transform = "translateY(-1px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background =
-                  "rgba(255,255,255,0.18)";
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
+              className="action-button"
             >
-              <i
-                className={`fas fa-${isDarkTheme ? "sun" : "moon"}`}
-              ></i>
+              <i className={`fas fa-${isDarkTheme ? "sun" : "moon"}`}></i>
             </button>
-
+*/}
             {/* BOTÓN ACCESO */}
             <Link to="/login" style={{ textDecoration: "none" }}>
               <button
@@ -149,71 +115,49 @@ export default function SharedHeader() {
       </div>
 
       {/* MAIN HEADER */}
-      <div style={{ background: "#ffffff" }}>
-        <div
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "16px 20px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
+      <div className="main-header">
+        <div className="main-header-container">
           {/* LOGO */}
-          <Link
-            to="/"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "14px",
-              textDecoration: "none",
-            }}
-          >
+          <Link to="/" className="logo-link" onClick={closeMobileMenu}>
             <img
-              src="https://acuerdo286.org/wp-content/uploads/2025/01/cropped-cropped-RED_MEXICO_FINAL-logo-32x32.png"
+              src="./src/assets/icons/R_RED.png"
               alt="Logo"
-              style={{ width: "46px", height: "46px" }}
+              className="logo-img"
             />
-            <div>
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: "1.4rem",
-                  color: "var(--azul-oscuro)",
-                }}
-              >
-                Red Educativa México
-              </h1>
-              <span
-                style={{
-                  fontSize: "0.85rem",
-                  color: "var(--logo-teal)",
-                }}
-              >
-                Calidad y Evaluación Educativa
-              </span>
+            <div className="logo-text">
+              <h1>Red Educativa México</h1>
+              <span>Calidad y Evaluación Educativa</span>
             </div>
           </Link>
 
-          {/* NAV */}
-          <nav style={{ display: "flex", gap: "22px" }}>
+          {/* DESKTOP NAV */}
+          <nav className="nav-menu">
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 to={item.path}
-                style={{
-                  color: isActive(item.path)
-                    ? "var(--naranja)"
-                    : "var(--azul-oscuro)",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  paddingBottom: "6px",
-                  borderBottom: isActive(item.path)
-                    ? "3px solid var(--naranja)"
-                    : "3px solid transparent",
-                  transition: "all 0.25s",
-                }}
+                className={`nav-link ${isActive(item.path) ? "active" : ""}`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* MOBILE MENU TOGGLE */}
+          <button className="menu-toggle" onClick={toggleMobileMenu}>
+            <i className={`fas fa-${mobileMenuOpen ? "times" : "bars"}`}></i>
+          </button>
+        </div>
+
+        {/* MOBILE MENU */}
+        <div className={`mobile-menu ${mobileMenuOpen ? "open" : ""}`}>
+          <nav className="mobile-nav">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                to={item.path}
+                className={`mobile-nav-link ${isActive(item.path) ? "active" : ""}`}
+                onClick={closeMobileMenu}
               >
                 {item.label}
               </Link>

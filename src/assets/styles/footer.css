@@ -1,0 +1,190 @@
+/* footer.css - Versión corregida para mejor legibilidad */
+
+:root {
+  --primary-dark: #5A0C28;
+  --primary-medium: #9D2449;
+  --primary-light: #B52E5C;
+  --accent-gold: #D4AF37;
+  --text-white: #FFFFFF;
+  --text-light: #F0F0F0;
+  --text-muted: #D1D1D1;
+}
+
+.shared-footer {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-medium) 100%);
+  color: var(--text-white);
+  padding: 50px 0 20px;
+  position: relative;
+  z-index: 1;
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* Mejora el contraste del texto agregando un fondo oscuro sutil */
+.shared-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: -1;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+/* Secciones del footer - Texto más legible */
+.footer-section h3 {
+  color: var(--text-white) !important;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--accent-gold);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.footer-description {
+  color: var(--text-light) !important;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  font-weight: 400;
+}
+
+/* Enlaces rápidos */
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 10px;
+}
+
+.footer-link {
+  color: var(--text-light) !important;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-block;
+  font-weight: 400;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.footer-link:hover {
+  color: var(--accent-gold) !important;
+  transform: translateX(5px);
+  text-decoration: none;
+}
+
+/* Información de contacto - Texto más claro */
+.contact-info p {
+  color: var(--text-white) !important;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.contact-info a {
+  color: var(--text-white) !important;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-weight: 400;
+}
+
+.contact-info a:hover {
+  color: var(--accent-gold) !important;
+  text-decoration: underline;
+}
+
+.contact-info i {
+  color: var(--accent-gold);
+  width: 20px;
+  text-align: center;
+}
+
+/* Redes sociales */
+.social-icons {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  color: var(--text-white);
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.social-icon:hover {
+  background: var(--accent-gold);
+  color: var(--primary-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Footer inferior */
+.footer-bottom {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.9rem;
+  color: var(--text-light) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  
+  .footer-section {
+    text-align: center;
+  }
+  
+  .contact-info p {
+    justify-content: center;
+  }
+  
+  .social-icons {
+    justify-content: center;
+  }
+}
+
+/* Clase de utilidad para texto importante */
+.high-contrast-text {
+  color: var(--text-white) !important;
+  text-shadow: 
+    0 1px 0 rgba(0, 0, 0, 0.5),
+    0 2px 5px rgba(0, 0, 0, 0.8) !important;
+  font-weight: 500 !important;
+}

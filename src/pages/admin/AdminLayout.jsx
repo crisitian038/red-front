@@ -63,12 +63,12 @@ export default function AdminLayout() {
       <header className="admin-header">
         <div className="header-left">
           <img
-            src="https://acuerdo286.org/wp-content/uploads/2025/01/cropped-cropped-RED_MEXICO_FINAL-logo-32x32.png"
+            src="./src/assets/icons/R_RED.png"
             alt="Red Educativa México"
           />
           <div className="brand-container">
             <div className="brand">Red Educativa México</div>
-            <small>Panel de Administración {isAdmin ? "👑" : ""}</small>
+            <small className="note">Panel de Administración {isAdmin ? "👑" : ""}</small>
           </div>
         </div>
 
@@ -80,9 +80,9 @@ export default function AdminLayout() {
               ({isAdmin ? "ADMIN" : "USER"})
             </small>
           </div>
-          <button className="theme-toggle" onClick={handleThemeToggle} title="Cambiar tema">
+          {/*<button className="theme-toggle" onClick={handleThemeToggle} title="Cambiar tema">
             <i className={`fas fa-${isDarkTheme ? "sun" : "moon"}`}></i>
-          </button>
+          </button>*/}
           <button className="btn-logout" onClick={handleLogout}>
             <i className="fas fa-sign-out-alt"></i>
             Cerrar Sesión

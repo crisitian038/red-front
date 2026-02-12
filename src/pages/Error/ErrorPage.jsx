@@ -149,7 +149,8 @@ export default function ErrorPage() {
               e.target.style.boxShadow = "none";
             }}
           >
-            🔄 Reintentar
+            <i className="fas fa-refresh"></i>
+              Reintentar
           </button>
 
           <button
@@ -177,8 +178,8 @@ export default function ErrorPage() {
               e.target.style.transform = "translateY(0)";
               e.target.style.boxShadow = "none";
             }}
-          >
-            🏠 Ir al Inicio
+          ><i className="fas fa-home"></i>
+             Ir al Inicio
           </button>
         </div>
 

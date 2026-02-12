@@ -32,14 +32,12 @@ export default function Usuarios() {
     rol: "USER"
   });
 
-  // Cargar usuarios desde API
   const cargarUsuarios = async () => {
     try {
       setLoading(true);
       const data = await getUsuarios();
       console.log("📊 Respuesta de usuarios (completa):", data);
       
-      // Extraer el array correcto
       let usuarios = [];
       if (Array.isArray(data)) {
         usuarios = data;
@@ -134,7 +132,7 @@ export default function Usuarios() {
         <div class="glossary-entry">
           <strong>Estado:</strong>
           <div class="content">
-            <span class="status-${usuario.activo ? "activo" : "inactivo"}">
+            <span style="color: ${usuario.activo ? '#2e7d32' : '#c62828'}; font-weight: bold;">
               ${usuario.activo ? "ACTIVO" : "INACTIVO"}
             </span>
           </div>
@@ -352,10 +350,8 @@ export default function Usuarios() {
             Gestiona los usuarios registrados del sistema.
           </div>
         </div>
+           {/* BOTONES ACCIÓN */}
         <div style={{ display: "flex", gap: "10px" }}>
-          <button className="btn btn-revisar" onClick={cargarUsuarios} title="Actualizar datos">
-            <i className="fas fa-sync-alt"></i> Actualizar
-          </button>
           <button className="btn btn-revisar" onClick={() => {
             setShowForm(!showForm);
             if (showForm) {
@@ -364,6 +360,9 @@ export default function Usuarios() {
             }
           }} title={editingId ? "Cerrar edición" : "Crear nuevo usuario"} style={{ background: "var(--azul-oscuro)", color: "white" }}>
             <i className={`fas fa-${editingId ? "times" : "plus"}`}></i> {editingId ? "Cerrar" : "Nuevo Usuario"}
+          </button>
+                    <button className="btn btn-revisar" onClick={cargarUsuarios} title="Actualizar datos">
+            <i className="fas fa-sync-alt"></i> Actualizar
           </button>
           <button className="btn btn-revisar" onClick={handleExportarExcel} title="Exportar a Excel">
             <i className="fas fa-file-excel"></i> Excel
@@ -639,7 +638,7 @@ export default function Usuarios() {
                       </span>
                     </td>
                     <td>
-                      <span className={`status-${usuario.activo ? "activo" : "inactivo"}`}>
+                      <span style={{background: usuario.activo ? "#c8e6c9" : "#ffcccc", color: usuario.activo ? "#2e7d32" : "#c62828", padding: "4px 8px", borderRadius: "4px", fontSize: "0.8rem", fontWeight: "bold" }}>
                         {usuario.activo ? "ACTIVO" : "INACTIVO"}
                       </span>
                     </td>

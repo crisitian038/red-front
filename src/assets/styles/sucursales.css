@@ -1,0 +1,400 @@
+/* Sucursales Responsive Styles - Versión Simplificada */
+.sucursales-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hero Section */
+.sucursales-hero {
+  background: linear-gradient(135deg, rgba(90, 12, 40, 0.95), rgba(157, 36, 73, 0.9));
+  color: white;
+  padding: 5rem 1.25rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.sucursales-hero h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.sucursales-hero p {
+  opacity: 0.9;
+  margin: 0 auto;
+  max-width: 37.5rem;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.6;
+}
+
+/* Sucursales Section */
+.sucursales-section {
+  background: #f6f8fb;
+  padding: 3.75rem 1.25rem;
+  flex: 1;
+}
+
+.sucursales-content {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+/* Buscador */
+.buscador-container {
+  margin-bottom: 2.5rem;
+  text-align: center;
+}
+
+.search-box {
+  max-width: 37.5rem;
+  margin: 0 auto;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.875rem 1.25rem 0.875rem 3rem;
+  border: 0.125rem solid #e0e0e0;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 0.1875rem rgba(212, 175, 55, 0.1);
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+}
+
+.search-hint {
+  margin-top: 0.5rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+/* Sucursal Item */
+.sucursal-item {
+  background: white;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.1);
+  margin-bottom: 2.5rem;
+  transition: all 0.3s ease;
+}
+
+.sucursal-item:hover {
+  transform: translateY(-0.3125rem);
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.15);
+}
+
+/* Sucursal Header */
+.sucursal-header {
+  padding: 1.875rem;
+  background: linear-gradient(135deg, #5A0C28, #9D2449);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sucursal-icon {
+  font-size: 1.5rem;
+  background: rgba(255, 255, 255, 0.2);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sucursal-header-content {
+  flex: 1;
+}
+
+.sucursal-badge {
+  background: #D4AF37;
+  color: #5A0C28;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.0625rem;
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+.sucursal-nombre {
+  font-size: 1.5rem;
+  margin: 0;
+  color: white;
+}
+
+/* Sucursal Body */
+.sucursal-body {
+  padding: 1.875rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.875rem;
+}
+
+/* Información de Contacto */
+.sucursal-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.25rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9375rem;
+  background: #f9f9f9;
+  border-radius: 0.5rem;
+  transition: background 0.3s ease;
+}
+
+.info-item:hover {
+  background: #f0f0f0;
+}
+
+.info-icon {
+  color: #D4AF37;
+  font-size: 1.25rem;
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+.info-content h4 {
+  color: #5A0C28;
+  margin: 0 0 0.3125rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.info-content p {
+  color: #6b7280;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Mapa */
+.sucursal-mapa {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 0.25rem 0.9375rem rgba(0, 0, 0, 0.1);
+  height: 18.75rem;
+}
+
+.sucursal-mapa iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Botones de Acción */
+.sucursal-actions {
+  padding: 1.875rem;
+  border-top: 0.0625rem solid #e0e0e0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9375rem;
+  background: #fafafa;
+  justify-content: center;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  min-width: 11rem;
+}
+
+.button-primary {
+  background: #5A0C28;
+  color: white;
+}
+
+.button-primary:hover {
+  background: #7a1438;
+  transform: translateY(-0.125rem);
+}
+
+.button-secondary {
+  background: #D4AF37;
+  color: #5A0C28;
+}
+
+.button-secondary:hover {
+  background: #E6C244;
+  transform: translateY(-0.125rem);
+}
+
+.button-outline {
+  background: transparent;
+  color: #5A0C28;
+  border: 0.125rem solid #5A0C28;
+}
+
+.button-outline:hover {
+  background: #5A0C28;
+  color: white;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3.75rem 1.25rem;
+  color: #6b7280;
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 0.25rem 0.9375rem rgba(0, 0, 0, 0.1);
+}
+
+.empty-icon {
+  font-size: 3rem;
+  color: #D4AF37;
+  margin-bottom: 1.25rem;
+}
+
+/* Media Queries */
+@media (min-width: 768px) {
+  .sucursal-body {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .sucursal-mapa {
+    height: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .sucursales-hero {
+    padding: 3.5rem 1rem;
+  }
+  
+  .sucursales-section {
+    padding: 2.5rem 1rem;
+  }
+  
+  .sucursal-header {
+    padding: 1.5rem;
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
+  }
+  
+  .sucursal-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+  }
+  
+  .sucursal-nombre {
+    font-size: 1.3rem;
+  }
+  
+  .sucursal-body {
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+  
+  .sucursal-info {
+    grid-template-columns: 1fr;
+  }
+  
+  .sucursal-actions {
+    padding: 1.5rem;
+  }
+  
+  .action-button {
+    flex: 1;
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .sucursal-header {
+    padding: 1.25rem;
+  }
+  
+  .sucursal-body {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+  
+  .info-item {
+    padding: 0.75rem;
+  }
+  
+  .sucursal-actions {
+    flex-direction: column;
+  }
+  
+  .action-button {
+    width: 100%;
+  }
+}
+
+/* Dark Theme Support */
+.dark-theme .sucursales-section {
+  background: #1a1a1a;
+}
+
+.dark-theme .sucursal-item {
+  background: #2d2d2d;
+}
+
+.dark-theme .info-item {
+  background: #3a3a3a;
+}
+
+.dark-theme .info-item:hover {
+  background: #444;
+}
+
+.dark-theme .info-content h4 {
+  color: #fff;
+}
+
+.dark-theme .info-content p {
+  color: #ccc;
+}
+
+.dark-theme .sucursal-actions {
+  background: #2d2d2d;
+  border-top-color: #444;
+}
+
+.dark-theme .search-input {
+  background: #3a3a3a;
+  border-color: #555;
+  color: #fff;
+}
+
+.dark-theme .empty-state {
+  background: #2d2d2d;
+  color: #ccc;
+}

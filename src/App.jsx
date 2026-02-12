@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import ScrollToTop from "./components/ScrollToTopScrollToTop";
 import Home from "./pages/Home/home";
 import Login from "./pages/Login/login";
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -20,6 +21,8 @@ const PrivateRoute = ({ children }) => {
 export default function App() {
   return (
     <BrowserRouter>
+    <ScrollToTop />
+    
       <Routes>
 
         {/* PUBLICO */}

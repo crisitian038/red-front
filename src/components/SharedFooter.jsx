@@ -1,42 +1,35 @@
-export default function SharedFooter() {
-  const linkStyle = {
-    color: "inherit",
-    textDecoration: "none",
-    opacity: 0.8,
-    transition: "opacity 0.2s ease",
-  };
+import "../assets/styles/footer.css";
 
+export default function SharedFooter() {
   return (
-    <footer
-      style={{
-        background: "var(--azul-oscuro)",
-        color: "white",
-        padding: "40px 20px",
-        marginTop: "40px",
-      }}
-    >
-      <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-            gap: "30px",
-            marginBottom: "30px",
-          }}
-        >
+    <footer className="shared-footer">
+      <div className="footer-container">
+        <div className="footer-grid">
           {/* INFO */}
-          <div>
-            <h3 style={{ marginBottom: "15px" }}>Red Educativa México</h3>
-            <p style={{ opacity: 0.8, fontSize: "0.9rem", lineHeight: 1.6 }}>
+          <div className="footer-section">
+            <h3 style={{ color: '#FFFFFF', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+              Red Educativa México
+            </h3>
+            <p 
+              className="footer-description"
+              style={{
+                color: '#F0F0F0',
+                textShadow: '0 1px 3px rgba(0,0,0,0.7)',
+                fontWeight: '400',
+                lineHeight: '1.6'
+              }}
+            >
               Plataforma integral de evaluación, acreditación y homologación de
               programas educativos a nivel superior.
             </p>
           </div>
 
           {/* ENLACES */}
-          <div>
-            <h3 style={{ marginBottom: "15px" }}>Enlaces Rápidos</h3>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          <div className="footer-section">
+            <h3 style={{ color: '#FFFFFF', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+              Enlaces Rápidos
+            </h3>
+            <ul className="footer-links">
               {[
                 { label: "Inicio", href: "/" },
                 { label: "Nosotros", href: "/nosotros" },
@@ -47,11 +40,13 @@ export default function SharedFooter() {
                 { label: "Contacto", href: "/contacto" },
               ].map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
-                    style={linkStyle}
-                    onMouseOver={(e) => (e.target.style.opacity = 1)}
-                    onMouseOut={(e) => (e.target.style.opacity = 0.8)}
+                  <a 
+                    href={item.href} 
+                    className="footer-link"
+                    style={{
+                      color: '#F0F0F0',
+                      textShadow: '0 1px 2px rgba(0,0,0,0.7)'
+                    }}
                   >
                     {item.label}
                   </a>
@@ -61,97 +56,90 @@ export default function SharedFooter() {
           </div>
 
           {/* CONTACTO */}
-          <div>
-            <h3 style={{ marginBottom: "15px" }}>Contacto</h3>
-            <p style={{ fontSize: "0.9rem", lineHeight: 1.8 }}>
-              <a href="tel:8000440189" style={linkStyle}>
-                <i className="fas fa-phone"></i> 800 0440 189
-              </a>
-              <br />
-
-              <a
-                href="mailto:admin@rededucativamexico.org"
-                style={linkStyle}
-              >
-                <i className="fas fa-envelope"></i>{" "}
-                admin@rededucativamexico.org
-              </a>
-              <br />
-
-              <a
-                href="https://maps.google.com/?q=Ciudad+de+México"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={linkStyle}
-              >
-                <i className="fas fa-map-marker"></i> Ciudad de México
-              </a>
-            </p>
+          <div className="footer-section">
+            <h3 style={{ color: '#FFFFFF', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
+              Contacto
+            </h3>
+            <div className="contact-info">
+              <p style={{ color: '#FFFFFF', textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>
+                <a 
+                  href="tel:8000440189" 
+                  className="footer-link"
+                  style={{ color: '#FFFFFF' }}
+                >
+                  <i className="fas fa-phone"></i> 800 0440 189
+                </a>
+              </p>
+              <p style={{ color: '#FFFFFF', textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>
+                <a
+                  href="mailto:admin@rededucativamexico.org"
+                  className="footer-link"
+                  style={{ color: '#FFFFFF' }}
+                >
+                  <i className="fas fa-envelope"></i> admin@rededucativamexico.org
+                </a>
+              </p>
+              <p style={{ color: '#FFFFFF', textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>
+                <a
+                  href="https://www.google.com/maps?ll=18.956361,-99.236709&z=10&t=m&hl=es-419&gl=US&mapclient=embed&q=Av.+Domingo+Diez+1520+Lomas+de+la+Selva+62270+Cuernavaca,+Mor."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                  style={{ color: '#FFFFFF' }}
+                >
+                  <i className="fas fa-map-marker"></i> Morelos
+                </a>
+              </p>
+            </div>
 
             {/* REDES SOCIALES */}
-            <div
-  style={{
-    marginTop: "14px",
-    display: "flex",
-    gap: "18px",
-    alignItems: "center",
-  }}
->
-  <a
-    href="https://www.facebook.com/"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Facebook"
-    style={{ color: "inherit", opacity: 0.8, fontSize: "1.1rem" }}
-  >
-    <i className="fab fa-facebook-f"></i>
-  </a>
+            <div className="social-icons">
+              <a
+                href="https://web.facebook.com/RedEduMex/?locale=hi_IN&_rdc=1&_rdr#"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="social-icon"
+              >
+                <i className="fab fa-facebook-f"></i>
+              </a>
 
-  <a
-    href="https://www.instagram.com/"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Instagram"
-    style={{ color: "inherit", opacity: 0.8, fontSize: "1.1rem" }}
-  >
-    <i className="fab fa-instagram"></i>
-  </a>
+              <a
+                href="https://www.instagram.com/rededucativamexico/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="social-icon"
+              >
+                <i className="fab fa-instagram"></i>
+              </a>
 
-  <a
-    href="https://www.tiktok.com/"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="TikTok"
-    style={{ color: "inherit", opacity: 0.8, fontSize: "1.1rem" }}
-  >
-    <i className="fab fa-tiktok"></i>
-  </a>
+              <a
+                href="https://www.tiktok.com/@rededucativamex"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="social-icon"
+              >
+                <i className="fab fa-tiktok"></i>
+              </a>
 
-  <a
-    href="https://twitter.com/"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Twitter"
-    style={{ color: "inherit", opacity: 0.8, fontSize: "1.1rem" }}
-  >
-    <i className="fab fa-x-twitter"></i>
-    {/* Si no se ve, usa: fab fa-twitter */}
-  </a>
-</div>
-
+              <a
+                href="https://x.com/RPre4t"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Twitter"
+                className="social-icon"
+              >
+                <i className="fab fa-x-twitter"></i>
+              </a>
+            </div>
           </div>
         </div>
 
         {/* FOOTER BOTTOM */}
-        <div
-          style={{
-            borderTop: "1px solid rgba(255,255,255,0.2)",
-            paddingTop: "20px",
-            textAlign: "center",
-            opacity: 0.8,
-          }}
-        >
-          <p style={{ margin: 0, fontSize: "0.9rem" }}>
+        <div className="footer-bottom">
+          <p style={{ color: '#F0F0F0', textShadow: '0 1px 3px rgba(0,0,0,0.7)' }}>
             © 2026 Red Educativa México. Todos los derechos reservados.
           </p>
         </div>

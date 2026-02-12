@@ -16,6 +16,8 @@ export default function Inscripciones() {
     const [statusFilter, setStatusFilter] = useState("TODOS");
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedInscripcion, setSelectedInscripcion] = useState(null);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
 
     const cargarInscripciones = async () => {
         try {
@@ -24,6 +26,7 @@ export default function Inscripciones() {
             setInscripciones(Array.isArray(data) ? data : []);
         } catch (e) {
             console.error("Error cargando inscripciones:", e);
+            setError("Error al cargar inscripciones");
         } finally {
             setLoading(false);
         }
@@ -65,6 +68,22 @@ export default function Inscripciones() {
         startIndex + ITEMS_PER_PAGE
     );
 
+    // Función para obtener colores según el estado
+    const getEstadoColor = (estado) => {
+        switch (estado) {
+            case "INSCRITO":
+                return { background: "#c8e6c9", color: "#2e7d32" };
+            case "RECHAZADA":
+                return { background: "#ffcccc", color: "#c62828" };
+            case "EN_PROCESO":
+                return { background: "#fff3cd", color: "#856404" };
+            case "CANCELADA":
+                return { background: "#f5f5f5", color: "#757575" };
+            default:
+                return { background: "#e3f2fd", color: "#1565c0" };
+        }
+    };
+
     const handleSelectInscripcion = (inscripcion) => {
         setSelectedInscripcion(inscripcion);
         updateSidebar(inscripcion);
@@ -95,7 +114,15 @@ export default function Inscripciones() {
                 <div class="glossary-entry">
                     <strong>Estado:</strong>
                     <div class="content">
-                        <span class="status-${inscripcion.estado?.toLowerCase() || "pendiente"}">
+                        <span style="
+                            background: ${getEstadoColor(inscripcion.estado).background};
+                            color: ${getEstadoColor(inscripcion.estado).color};
+                            padding: 4px 12px;
+                            border-radius: 20px;
+                            font-size: 0.8rem;
+                            font-weight: bold;
+                            display: inline-block;
+                        ">
                             ${inscripcion.estado || "PENDIENTE"}
                         </span>
                     </div>
@@ -112,17 +139,23 @@ export default function Inscripciones() {
             
             if (inscripcion.estado !== "INSCRITO") {
                 const btnAprobar = document.createElement("button");
-                btnAprobar.className = "btn btn-inscrito";
-                btnAprobar.textContent = "Aprobar";
-                btnAprobar.onClick = () => handleAprobar(inscripcion.id);
+                btnAprobar.className = "btn";
+                btnAprobar.innerHTML = '<i class="fas fa-check"></i> Aprobar';
+                btnAprobar.style.background = "#4CAF50";
+                btnAprobar.style.color = "white";
+                btnAprobar.style.margin = "5px";
+                btnAprobar.onclick = () => handleAprobar(inscripcion.id);
                 actions.appendChild(btnAprobar);
             }
 
             if (inscripcion.estado !== "RECHAZADA") {
                 const btnRechazar = document.createElement("button");
-                btnRechazar.className = "btn btn-cancelado";
-                btnRechazar.textContent = "Rechazar";
-                btnRechazar.onClick = () => handleRechazar(inscripcion.id);
+                btnRechazar.className = "btn";
+                btnRechazar.innerHTML = '<i class="fas fa-times"></i> Rechazar';
+                btnRechazar.style.background = "#f44336";
+                btnRechazar.style.color = "white";
+                btnRechazar.style.margin = "5px";
+                btnRechazar.onclick = () => handleRechazar(inscripcion.id);
                 actions.appendChild(btnRechazar);
             }
         }
@@ -132,9 +165,13 @@ export default function Inscripciones() {
         if (confirm("¿Aprobar esta inscripción?")) {
             try {
                 await aprobarInscripcion(id);
+                setSuccess("Inscripción aprobada correctamente");
+                setTimeout(() => setSuccess(""), 3000);
                 cargarInscripciones();
             } catch (e) {
                 console.error("Error:", e);
+                setError("Error al aprobar inscripción");
+                setTimeout(() => setError(""), 3000);
             }
         }
     };
@@ -143,9 +180,13 @@ export default function Inscripciones() {
         if (confirm("¿Rechazar esta inscripción?")) {
             try {
                 await rechazarInscripcion(id);
+                setSuccess("Inscripción rechazada correctamente");
+                setTimeout(() => setSuccess(""), 3000);
                 cargarInscripciones();
             } catch (e) {
                 console.error("Error:", e);
+                setError("Error al rechazar inscripción");
+                setTimeout(() => setError(""), 3000);
             }
         }
     };
@@ -159,7 +200,7 @@ export default function Inscripciones() {
             Teléfono: i.telefono,
             Fecha: i.fechaCreacion,
         }));
-        exportToExcel(dataToExport, `Inscripciones_${new Date().toISOString().split('T')[0]}`);
+        exportToExcel(dataToExport, `Inscripciones_${new Date().toISOString().split('T')[0]}`, "Inscripciones");
     };
 
     const handleExportarPDF = () => {
@@ -196,6 +237,10 @@ export default function Inscripciones() {
                     </button>
                 </div>
             </div>
+
+            {/* Alertas */}
+            {error && <div style={{ background: "#ffebee", border: "1px solid #f44336", color: "#c62828", padding: "10px", borderRadius: "8px", marginBottom: "15px" }}>{error}</div>}
+            {success && <div style={{ background: "#e8f5e9", border: "1px solid #4CAF50", color: "#2e7d32", padding: "10px", borderRadius: "8px", marginBottom: "15px" }}>{success}</div>}
 
             {/* Filtros de estado */}
             <div className="status-controls">
@@ -265,12 +310,20 @@ export default function Inscripciones() {
                                         <td>{inscripcion.email}</td>
                                         <td>{inscripcion.carrera}</td>
                                         <td>
-                                            <span className={`status-${inscripcion.estado?.toLowerCase() || "pendiente"}`}>
+                                            <span style={{
+                                                background: getEstadoColor(inscripcion.estado).background,
+                                                color: getEstadoColor(inscripcion.estado).color,
+                                                padding: "4px 12px",
+                                                fontSize: "0.8rem",
+                                                fontWeight: "bold",
+                                                display: "inline-block",
+                                                minWidth: "100px"
+                                            }}>
                                                 {inscripcion.estado || "PENDIENTE"}
                                             </span>
                                         </td>
                                         <td>
-                                            <div className="actions">
+                                            <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
                                                 {inscripcion.estado !== "INSCRITO" && (
                                                     <button
                                                         className="btn btn-inscrito"
@@ -278,8 +331,19 @@ export default function Inscripciones() {
                                                             e.stopPropagation();
                                                             handleAprobar(inscripcion.id);
                                                         }}
+                                                        style={{
+                                                            background: "#4CAF50",
+                                                            color: "white",
+                                                            border: "none",
+                                                            padding: "8px 12px",
+                                                            borderRadius: "4px",
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: "5px",
+                                                            fontWeight: "600"
+                                                        }}
                                                     >
-                                                        Aprobar
+                                                        <i className="fas fa-check"></i> Aprobar
                                                     </button>
                                                 )}
                                                 {inscripcion.estado !== "RECHAZADA" && (
@@ -289,8 +353,19 @@ export default function Inscripciones() {
                                                             e.stopPropagation();
                                                             handleRechazar(inscripcion.id);
                                                         }}
+                                                        style={{
+                                                            background: "#f44336",
+                                                            color: "white",
+                                                            border: "none",
+                                                            padding: "8px 12px",
+                                                            borderRadius: "4px",
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: "5px",
+                                                            fontWeight: "600"
+                                                        }}
                                                     >
-                                                        Rechazar
+                                                        <i className="fas fa-times"></i> Rechazar
                                                     </button>
                                                 )}
                                             </div>
@@ -342,4 +417,3 @@ export default function Inscripciones() {
         </div>
     );
 }
-

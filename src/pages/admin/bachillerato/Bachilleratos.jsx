@@ -8,7 +8,7 @@ import { exportToExcel, exportToPDF } from "../../../utils/exportUtils";
 
 const ITEMS_PER_PAGE = 10;
 
-export default function bachillerato() {
+export default function Bachilleratos() {
   const [bachilleratos, setBachilleratos] = useState([]);
   const [filteredBachilleratos, setFilteredBachilleratos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,18 +16,29 @@ export default function bachillerato() {
   const [statusFilter, setStatusFilter] = useState("TODOS");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBachillerato, setSelectedBachillerato] = useState(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // Función para obtener colores según el estado
+  const getEstadoColor = (estado) => {
+    switch (estado) {
+      case "INSCRITO":
+        return { background: "#c8e6c9", color: "#2e7d32" };
+      case "CANCELADO":
+        return { background: "#ffcccc", color: "#c62828" };
+      case "EN_PROCESO":
+        return { background: "#fff3cd", color: "#856404" };
+      default:
+        return { background: "#e3f2fd", color: "#1565c0" };
+    }
+  };
 
   // Cargar bachilleratos
   const cargar = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
-      console.log("🔑 Token en localStorage:", token ? "✅ Presente" : "❌ NO PRESENTE");
-      
       const data = await getBachilleratos();
-      console.log("📊 Respuesta de bachilleratos:", data);
       
-      // Extraer el array correcto
       let bachilleratos = [];
       if (Array.isArray(data)) {
         bachilleratos = data;
@@ -37,12 +48,9 @@ export default function bachillerato() {
       
       setBachilleratos(bachilleratos);
     } catch (e) {
-      console.error("❌ Error cargando bachilleratos:", {
-        status: e.response?.status,
-        statusText: e.response?.statusText,
-        data: e.response?.data,
-      });
+      console.error("❌ Error cargando bachilleratos:", e);
       setBachilleratos([]);
+      setError("Error al cargar bachilleratos");
     } finally {
       setLoading(false);
     }
@@ -56,12 +64,10 @@ export default function bachillerato() {
   useEffect(() => {
     let filtered = bachilleratos;
 
-    // Filtro por estado
     if (statusFilter !== "TODOS") {
       filtered = filtered.filter((c) => c.estado === statusFilter);
     }
 
-    // Filtro por búsqueda
     if (searchTerm) {
       const searchLower = searchTerm.toLowerCase();
       filtered = filtered.filter(
@@ -73,23 +79,25 @@ export default function bachillerato() {
     }
 
     setFilteredBachilleratos(filtered);
-    setCurrentPage(1);
+    setCurrentPage(1); // Resetear a la primera página al filtrar
   }, [bachilleratos, statusFilter, searchTerm]);
 
   // Paginación
   const totalPages = Math.ceil(filteredBachilleratos.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const paginatedBachilleratos = filteredBachilleratos.slice(
-    startIndex,
-    startIndex + ITEMS_PER_PAGE
-  );
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedBachilleratos = filteredBachilleratos.slice(startIndex, endIndex);
 
   const handleMarcarInscrito = async (id) => {
     try {
       await marcarInscrito(id);
+      setSuccess("Bachillerato marcado como inscrito");
+      setTimeout(() => setSuccess(""), 3000);
       cargar();
     } catch (e) {
       console.error("Error al marcar inscrito:", e);
+      setError("Error al marcar como inscrito");
+      setTimeout(() => setError(""), 3000);
     }
   };
 
@@ -97,9 +105,14 @@ export default function bachillerato() {
     if (confirm("¿Estás seguro de que deseas cancelar este bachillerato?")) {
       try {
         await cancelarBachillerato(id);
+        setSuccess("Bachillerato cancelado correctamente");
+        setTimeout(() => setSuccess(""), 3000);
         cargar();
+        setCurrentPage(1); // Volver a la primera página después de cancelar
       } catch (e) {
         console.error("Error al cancelar:", e);
+        setError("Error al cancelar bachillerato");
+        setTimeout(() => setError(""), 3000);
       }
     }
   };
@@ -161,14 +174,22 @@ export default function bachillerato() {
         <div class="glossary-entry">
           <strong>Estado:</strong>
           <div class="content">
-            <span class="status-${bachillerato.estado?.toLowerCase() || "en_proceso"}">
+            <span style="
+              background: ${getEstadoColor(bachillerato.estado).background};
+              color: ${getEstadoColor(bachillerato.estado).color};
+              padding: 4px 12px;
+              border-radius: 20px;
+              font-size: 0.8rem;
+              font-weight: bold;
+              display: inline-block;
+            ">
               ${bachillerato.estado || "EN_PROCESO"}
             </span>
           </div>
         </div>
         <div class="glossary-entry">
-          <strong>Mensaje:</strong>
-          <div class="content">${bachillerato.mensaje || "-"}</div>
+          <strong>curp:</strong>
+          <div class="content">${bachillerato.curp || "-"}</div>
         </div>
       `;
     }
@@ -177,17 +198,23 @@ export default function bachillerato() {
       actions.innerHTML = "";
       if (bachillerato.estado !== "INSCRITO") {
         const btnRevisar = document.createElement("button");
-        btnRevisar.className = "btn btn-revisar";
-        btnRevisar.textContent = "Marcar inscrito";
-        btnRevisar.onClick = () => handleMarcarInscrito(bachillerato.id);
+        btnRevisar.className = "btn";
+        btnRevisar.innerHTML = '<i class="fas fa-check"></i> Marcar inscrito';
+        btnRevisar.style.background = "#4CAF50";
+        btnRevisar.style.color = "white";
+        btnRevisar.style.margin = "5px";
+        btnRevisar.onclick = () => handleMarcarInscrito(bachillerato.id);
         actions.appendChild(btnRevisar);
       }
 
       if (bachillerato.estado !== "CANCELADO") {
         const btnCancelar = document.createElement("button");
-        btnCancelar.className = "btn btn-cancelar";
-        btnCancelar.textContent = "Cancelar";
-        btnCancelar.onClick = () => handleCancelar(bachillerato.id);
+        btnCancelar.className = "btn";
+        btnCancelar.innerHTML = '<i class="fas fa-times"></i> Cancelar';
+        btnCancelar.style.background = "#f44336";
+        btnCancelar.style.color = "white";
+        btnCancelar.style.margin = "5px";
+        btnCancelar.onclick = () => handleCancelar(bachillerato.id);
         actions.appendChild(btnCancelar);
       }
     }
@@ -216,6 +243,10 @@ export default function bachillerato() {
         </div>
       </div>
 
+      {/* Alertas */}
+      {error && <div style={{ background: "#ffebee", border: "1px solid #f44336", color: "#c62828", padding: "10px", borderRadius: "8px", marginBottom: "15px" }}>{error}</div>}
+      {success && <div style={{ background: "#e8f5e9", border: "1px solid #4CAF50", color: "#2e7d32", padding: "10px", borderRadius: "8px", marginBottom: "15px" }}>{success}</div>}
+
       {/* Filtros de estado */}
       <div className="status-controls">
         {["TODOS", "EN_PROCESO", "INSCRITO", "CANCELADO"].map((status) => (
@@ -237,7 +268,10 @@ export default function bachillerato() {
             className="search-input"
             placeholder="Buscar en bachilleratos..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1); // Resetear a primera página al buscar
+            }}
           />
           {searchTerm && (
             <button
@@ -256,70 +290,148 @@ export default function bachillerato() {
         <div style={{ textAlign: "center", padding: "40px", color: "var(--muted)" }}>
           <i className="fas fa-spinner fa-spin"></i> Cargando bachilleratos...
         </div>
-      ) : paginatedBachilleratos.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "40px", color: "var(--muted)" }}>
-          No hay bachilleratos para mostrar
-        </div>
       ) : (
         <>
-          <div className="table-wrap">
-            <table>
+          {/* TABLA COMPLETA SIN SCROLL HORIZONTAL */}
+          <div style={{ 
+            background: "white", 
+            borderRadius: "8px", 
+            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            marginBottom: "20px"
+          }}>
+            <table style={{ 
+              width: "100%", 
+              borderCollapse: "collapse",
+              tableLayout: "auto"
+            }}>
               <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>Email</th>
-                  <th>Teléfono</th>
-                  <th>Curp</th>
-                  <th>FechaNacimiento</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
+                <tr style={{ background: "var(--azul-oscuro)", color: "white" }}>
+                  <th style={{ padding: "12px", textAlign: "left", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Nombre</th>
+                  <th style={{ padding: "12px", textAlign: "left", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Email</th>
+                  <th style={{ padding: "12px", textAlign: "left", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Teléfono</th>
+                  <th style={{ padding: "12px", textAlign: "left", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Curp</th>
+                  <th style={{ padding: "12px", textAlign: "left", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Fecha Nac.</th>
+                  <th style={{ padding: "12px", textAlign: "center", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Estado</th>
+                  <th style={{ padding: "12px", textAlign: "center", whiteSpace: "nowrap", fontSize: "0.9rem" }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                {paginatedBachilleratos.map((bachillerato) => (
-                  <tr
-                    key={bachillerato.id}
-                    onClick={() => handleSelectBachillerato(bachillerato)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <td>{bachillerato.nombreCompleto}</td>
-                    <td>{bachillerato.email}</td>
-                    <td>{bachillerato.telefono}</td>
-                    <td>{bachillerato.curp}</td>
-                    <td>{bachillerato.fechaNacimiento}</td>
-                    <td>
-                      <span className={`status-${bachillerato.estado?.toLowerCase() || "en_proceso"}`}>
-                        {bachillerato.estado || "EN_PROCESO"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="actions">
-                        {bachillerato.estado !== "INSCRITO" && (
-                          <button
-                            className="btn btn-revisar"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleMarcarInscrito(bachillerato.id);
-                            }}
-                          >
-                            Marcar inscrito
-                          </button>
-                        )}
-                        {bachillerato.estado !== "CANCELADO" && (
-                          <button
-                            className="btn btn-cancelar"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCancelar(bachillerato.id);
-                            }}
-                          >
-                            Cancelar
-                          </button>
-                        )}
-                      </div>
+                {paginatedBachilleratos.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" style={{ textAlign: "center", padding: "30px", color: "#666" }}>
+                      {searchTerm.trim() || statusFilter !== "TODOS" ? 
+                        "No se encontraron bachilleratos" : 
+                        "No hay bachilleratos para mostrar"}
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  paginatedBachilleratos.map((bachillerato, idx) => (
+                    <tr
+                      key={bachillerato.id}
+                      onClick={() => handleSelectBachillerato(bachillerato)}
+                      style={{
+                        background: idx % 2 === 0 ? "#f9f9f9" : "white",
+                        cursor: "pointer",
+                        borderBottom: "1px solid #eee"
+                      }}
+                    >
+                      <td style={{ 
+                        padding: "12px", 
+                        maxWidth: "150px",
+                        fontSize: "0.9rem"
+                      }}>{bachillerato.nombreCompleto}</td>
+                      <td style={{ 
+                        padding: "12px", 
+                        maxWidth: "150px",
+                        fontSize: "0.9rem"
+                      }}>{bachillerato.email}</td>
+                      <td style={{ 
+                        padding: "12px", 
+                        maxWidth: "120px",
+                        fontSize: "0.9rem"
+                      }}>{bachillerato.telefono}</td>
+                      <td style={{ 
+                        padding: "12px", 
+                        maxWidth: "150px",
+                        fontSize: "0.8rem",
+                        fontFamily: "monospace"
+                      }}>{bachillerato.curp}</td>
+                      <td style={{ 
+                        padding: "12px", 
+                        maxWidth: "100px",
+                        fontSize: "0.9rem"
+                      }}>{bachillerato.fechaNacimiento}</td>
+                      <td style={{ padding: "12px", textAlign: "center" }}>
+                        <span style={{
+                          background: getEstadoColor(bachillerato.estado).background,
+                          color: getEstadoColor(bachillerato.estado).color,
+                          padding: "4px 8px",
+                          fontSize: "0.75rem",
+                          fontWeight: "bold",
+                          display: "inline-block",
+                          whiteSpace: "nowrap"
+                        }}>
+                          {bachillerato.estado || "EN_PROCESO"}
+                        </span>
+                      </td>
+                      <td style={{ padding: "12px", textAlign: "center" }}>
+                        <div style={{ 
+                          display: "flex", 
+                          gap: "5px", 
+                          justifyContent: "center", 
+                          flexWrap: "nowrap" 
+                        }}>
+                          {bachillerato.estado !== "INSCRITO" && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMarcarInscrito(bachillerato.id);
+                              }}
+                              style={{
+                                background: "#4CAF50",
+                                color: "white",
+                                border: "none",
+                                padding: "6px 10px",
+                                borderRadius: "4px",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                fontWeight: "600",
+                                whiteSpace: "nowrap",
+                                fontSize: "0.8rem"
+                              }}
+                            >
+                              <i className="fas fa-check" style={{ fontSize: "0.8rem" }}></i> Inscribir
+                            </button>
+                          )}
+                          {bachillerato.estado !== "CANCELADO" && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCancelar(bachillerato.id);
+                              }}
+                              style={{
+                                background: "#f44336",
+                                color: "white",
+                                border: "none",
+                                padding: "6px 10px",
+                                borderRadius: "4px",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                fontWeight: "600",
+                                whiteSpace: "nowrap",
+                                fontSize: "0.8rem"
+                              }}
+                            >
+                              <i className="fas fa-times" style={{ fontSize: "0.8rem" }}></i> Cancelar
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

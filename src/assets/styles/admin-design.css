@@ -1,16 +1,25 @@
 /* ========== VARIABLES Y CONFIGURACIÓN GLOBAL ========== */
 :root {
-  --azul-oscuro: #5A0C28;
-  --azul-medio: #9D2449;
-  --azul-claro: #B52E5C;
-  --logo-teal: #D4AF37;
-  --naranja: #D4AF37;
-  --bg: #f6f8fb;
+  /* ===== PALETA INSTITUCIONAL (PANTONE) ===== */
+  --azul-oscuro: #611232;      /* Vino oscuro (7421 C) */
+  --azul-medio: #9b2247;       /* Vino principal (7420 C) */
+  --azul-claro: #b52e5c;       /* Vino claro (derivado) */
+
+  --logo-teal: #a57f2c;        /* Dorado institucional (1255 C) */
+  --naranja: #a57f2c;          /* Unificado a dorado */
+
+  --verde-inst: #1e5b4f;       /* Verde institucional (626 C) */
+  --verde-oscuro: #002f2a;     /* Verde profundo (627 C) */
+
+  --bg: #f6f4f2;
   --panel: #ffffff;
-  --muted: #6b7280;
-  --muted-2: #94a3b8;
+
+  --muted: #98989a;            /* Cool Gray 7 C */
+  --muted-2: #b1b1b3;
+
   --header-bg: var(--azul-oscuro);
 }
+
 
 * {
   box-sizing: border-box;
