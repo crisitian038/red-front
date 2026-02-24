@@ -20,11 +20,17 @@ api.interceptors.request.use(
       console.warn("⚠️ No hay token en localStorage");
     }
 
+    // ✅ NO forzar Content-Type si es FormData (dejar que axios lo haga automáticamente)
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+      console.log("📤 FormData detectado - Content-Type será automático");
+    }
+
     console.log("📡 Request interceptado:");
     console.log("  Método:", config.method.toUpperCase());
     console.log("  URL:", config.url);
     console.log("  Headers:", config.headers);
-    console.log("  Datos:", config.data);
+    console.log("  Datos:", config.data instanceof FormData ? "FormData" : config.data);
 
     return config;
   },

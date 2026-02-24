@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test API Dashboard</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+    .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1 { color: #5A0C28; }
+    .test-btn { 
+      background: #D4AF37; 
+      color: #5A0C28; 
+      border: none; 
+      padding: 10px 20px; 
+      border-radius: 4px; 
+      cursor: pointer; 
+      margin: 10px 5px;
+      font-weight: bold;
+    }
+    .test-btn:hover { background: #e5c158; }
+    .response { 
+      background: #f9f9f9; 
+      border: 1px solid #ddd; 
+      padding: 10px; 
+      margin: 10px 0; 
+      border-radius: 4px;
+      max-height: 500px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 12px;
+    }
+    .success { border-color: #10b981; background: #ecfdf5; }
+    .error { border-color: #dc2626; background: #fef2f2; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Test API Backend</h1>
+    <p>Token (desde localStorage): <code id="token-display">No hay token</code></p>
+    
+    <h2>API Endpoints</h2>
+    <button class="test-btn" onclick="testEndpoint('/usuarios', 'Usuarios')">Test /usuarios</button>
+    <button class="test-btn" onclick="testEndpoint('/inscripciones?page=0&size=100', 'Inscripciones')">Test /inscripciones</button>
+    <button class="test-btn" onclick="testEndpoint('/contactos', 'Contactos')">Test /contactos</button>
+    <button class="test-btn" onclick="testEndpoint('/api/noticias', 'Noticias')">Test /api/noticias</button>
+    <button class="test-btn" onclick="testEndpoint('/api/bachillerato', 'Bachillerato')">Test /api/bachillerato</button>
+    
+    <h2>Resultados</h2>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:8080";
+
+    function getToken() {
+      return localStorage.getItem("token");
+    }
+
+    function updateTokenDisplay() {
+      const token = getToken();
+      const display = document.getElementById("token-display");
+      if (token) {
+        display.textContent = token.substring(0, 50) + "...";
+      } else {
+        display.textContent = "❌ No hay token en localStorage";
+      }
+    }
+
+    async function testEndpoint(path, name) {
+      const resultsDiv = document.getElementById("results");
+      const token = getToken();
+
+      if (!token) {
+        resultsDiv.innerHTML += `
+          <div class="response error">
+            <strong>❌ ${name}</strong><br/>
+            No hay token en localStorage. Debes hacer login primero.
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        console.log(`Testing: ${API_URL}${path}`);
+        const response = await fetch(`${API_URL}${path}`, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        });
+
+        const data = await response.json();
+        const isSuccess = response.ok;
+        
+        resultsDiv.innerHTML += `
+          <div class="response ${isSuccess ? 'success' : 'error'}">
+            <strong>${isSuccess ? '✅' : '❌'} ${name}</strong> (${response.status})<br/>
+            <strong>Request:</strong> GET ${API_URL}${path}<br/>
+            <strong>Response:</strong><br/>
+            ${JSON.stringify(data, null, 2)}
+          </div>
+        `;
+      } catch (error) {
+        resultsDiv.innerHTML += `
+          <div class="response error">
+            <strong>❌ ${name} - ERROR</strong><br/>
+            ${error.message}
+          </div>
+        `;
+      }
+    }
+
+    // Update token display on load
+    updateTokenDisplay();
+    
+    // Listen for storage changes
+    window.addEventListener('storage', updateTokenDisplay);
+  </script>
+</body>
+</html>

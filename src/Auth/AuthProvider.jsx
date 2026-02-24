@@ -5,4 +5,4 @@
  */
 
 export { AuthProvider } from "./AuthContext";
-
+if (!storedToken) setLoading(false);

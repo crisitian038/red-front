@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { crearInscripcion } from "../api/inscripciones.service.js";
+import { crearInglesInscripcion } from "../api/ingles.api.js";
+import { crearBachillerato286Inscripcion } from "../api/bachillerato286.api.js";
+import { crearCarrerasEjecutivasInscripcion } from "../api/carrerasEjecutivas.api.js";
 
-export default function InscripcionModal({ carrera, onClose }) {
+export default function InscripcionModal({ carrera, onClose, programaTipo = "general", minAge = 25 }) {
   const [formData, setFormData] = useState({
     nombreCompleto: "",
     email: "",
     telefono: "",
     curp: "",
     fechaNacimiento: "",
-    carrera: carrera.nombre || carrera.titulo,
-    aceptaEdad: false
+    carrera: carrera?.nombre || carrera?.titulo || carrera || "",
+    aceptaEdad: false,
+    programaTipo: programaTipo
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -48,7 +52,7 @@ export default function InscripcionModal({ carrera, onClose }) {
     if (mesActual < mesNac || (mesActual === mesNac && hoy.getDate() < fechaNac.getDate())) {
       edad--;
     }
-    if (edad < 25) return `Debes tener al menos 25 años (tienes ${edad} años)`;
+    if (edad < minAge) return `Debes tener al menos ${minAge} años (tienes ${edad} años)`;
     if (!formData.aceptaEdad) return "Debes aceptar el requisito de edad mínima";
 
     return null;
@@ -66,7 +70,23 @@ export default function InscripcionModal({ carrera, onClose }) {
     setError("");
 
     try {
-      await crearInscripcion(formData);
+      // Seleccionar la función correcta basada en el programaTipo
+      let createFunction;
+      switch (formData.programaTipo) {
+        case "ingles":
+          createFunction = crearInglesInscripcion;
+          break;
+        case "bachillerato_286":
+          createFunction = crearBachillerato286Inscripcion;
+          break;
+        case "carreras_ejecutivas":
+          createFunction = crearCarrerasEjecutivasInscripcion;
+          break;
+        default:
+          createFunction = crearInscripcion;
+      }
+
+      await createFunction(formData);
       setSuccess(true);
       setTimeout(() => onClose(), 2000);
     } catch (err) {
@@ -157,7 +177,7 @@ export default function InscripcionModal({ carrera, onClose }) {
                 Inscribirse
               </h2>
               <p style={{ margin: "5px 0 0", opacity: 0.9, fontSize: "1rem", color:"white" }}>
-                {carrera.titulo || carrera.nombre}
+                {carrera?.titulo || carrera?.nombre || carrera}
               </p>
             </div>
           </div>

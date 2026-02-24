@@ -1,42 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
-import "../assets/styles/navbar.css"; // Ajusta la ruta según tu estructura
+import { useState } from "react";
+import "../assets/styles/navbar.css";
+import logo from "/src/assets/icons/red-fundacion.png";
 
 export default function SharedHeader() {
-  const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  useEffect(() => {
-    const adminTheme = localStorage.getItem("admin-theme");
-    const remTheme = localStorage.getItem("rem-dark");
-
-    if (adminTheme === "dark" || remTheme === "1") {
-      setIsDarkTheme(true);
-      document.body.classList.add("dark-theme");
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    setIsDarkTheme(!isDarkTheme);
-    if (!isDarkTheme) {
-      document.body.classList.add("dark-theme");
-      localStorage.setItem("admin-theme", "dark");
-      localStorage.setItem("rem-dark", "1");
-    } else {
-      document.body.classList.remove("dark-theme");
-      localStorage.setItem("admin-theme", "light");
-      localStorage.setItem("rem-dark", "0");
-    }
-  };
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-  };
+  const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const navItems = [
     { label: "Inicio", path: "/" },
@@ -50,121 +22,151 @@ export default function SharedHeader() {
 
   const isActive = (path) => location.pathname === path;
 
-   const actionButtonStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    padding: "7px 16px",
-    borderRadius: "999px",
-    cursor: "pointer",
-    fontWeight: 600,
-    fontSize: "0.85rem",
-    transition: "all 0.25s ease",
-    backdropFilter: "blur(4px)",
-  };
-
   return (
-    <header className="shared-header">
-      {/* TOP BAR */}
-      <div className="top-bar">
-        <div className="top-bar-container">
-          <div className="top-bar-left">
-            <i className="fas fa-phone-alt"></i> 800 0440 189 |{" "}
-            <i className="fas fa-envelope"></i> admin@rededucativamexico.org
+    <header style={{
+      background: "white",
+      boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+      borderBottom: "1px solid rgba(212,175,55,0.2)",
+      position: "sticky",
+      top: 0,
+      zIndex: 1000,
+    }}>
+      {/* Barra superior con contacto (sin botón tema) */}
+      <div style={{
+        background: "#5A0C28",
+        color: "white",
+        padding: "0.3rem 0",
+        fontSize: "0.8rem",
+      }}>
+        <div style={{
+          maxWidth: "1200px",
+          margin: "0 auto",
+          padding: "0 1.25rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}>
+          <div style={{ display: "flex", gap: "1.5rem" }}>
+            <span><i className="fas fa-phone-alt" style={{ marginRight: "0.5rem", color: "#D4AF37" }}></i>800 0440 189</span>
+            <span><i className="fas fa-envelope" style={{ marginRight: "0.5rem", color: "#D4AF37" }}></i>admin@rededucativamexico.org</span>
           </div>
-
-          <div className="top-bar-right">
-            {/* BOTÓN TEMA */}
-            {/*<button
-              onClick={toggleTheme}
-              title="Cambiar tema"
-              className="action-button"
-            >
-              <i className={`fas fa-${isDarkTheme ? "sun" : "moon"}`}></i>
-            </button>
-*/}
-            {/* BOTÓN ACCESO */}
-            <Link to="/login" style={{ textDecoration: "none" }}>
-              <button
-                style={{
-                  ...actionButtonStyle,
-                  background:
-                    "linear-gradient(135deg, #ff9f1c, #ffb347)",
-                  border: "1px solid rgba(255,165,0,0.6)",
-                  color: "#fff",
-                  boxShadow: "0 4px 12px rgba(255,165,0,0.35)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform =
-                    "translateY(-1px)";
-                  e.currentTarget.style.boxShadow =
-                    "0 6px 16px rgba(255,165,0,0.45)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform =
-                    "translateY(0)";
-                  e.currentTarget.style.boxShadow =
-                    "0 4px 12px rgba(255,165,0,0.35)";
-                }}
-              >
-                <i className="fas fa-user"></i> Acceso
-              </button>
-            </Link>
-          </div>
+          {/* Botón de tema eliminado */}
         </div>
       </div>
 
-      {/* MAIN HEADER */}
-      <div className="main-header">
-        <div className="main-header-container">
-          {/* LOGO */}
-          <Link to="/" className="logo-link" onClick={closeMobileMenu}>
-            <img
-              src="./src/assets/icons/R_RED.png"
-              alt="Logo"
-              className="logo-img"
-            />
-            <div className="logo-text">
-              <h1>Red Educativa México</h1>
-              <span>Calidad y Evaluación Educativa</span>
-            </div>
+      {/* Navbar principal */}
+      <div style={{
+        maxWidth: "1200px",
+        margin: "0 auto",
+        padding: "0.8rem 1.25rem",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+      }}>
+        {/* Logo */}
+        <Link to="/" onClick={closeMobileMenu} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <img src={logo} alt="Red Educativa México" style={{ width: "150px", height: "auto" }} />
+        </Link>
+
+        {/* Menú desktop */}
+        <nav style={{ display: "flex", gap: "2rem", alignItems: "center", flexWrap: "wrap" }}>
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              to={item.path}
+              style={{
+                color: isActive(item.path) ? "#9D2449" : "#5A0C28",
+                fontWeight: 600,
+                fontSize: "0.95rem",
+                textDecoration: "none",
+                transition: "color 0.2s",
+                borderBottom: isActive(item.path) ? "2px solid #D4AF37" : "2px solid transparent",
+                paddingBottom: "0.2rem",
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.color = "#9D2449"}
+              onMouseLeave={(e) => e.currentTarget.style.color = isActive(item.path) ? "#9D2449" : "#5A0C28"}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Botón acceso y menú móvil */}
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          <Link to="/login">
+            <button style={{
+              background: "#D4AF37",
+              color: "#5A0C28",
+              border: "none",
+              borderRadius: "40px",
+              padding: "0.5rem 1.5rem",
+              fontWeight: 700,
+              fontSize: "0.9rem",
+              cursor: "pointer",
+              transition: "all 0.2s",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              boxShadow: "0 4px 12px rgba(212,175,55,0.25)",
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "#C99B2E"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "#D4AF37"; e.currentTarget.style.transform = "translateY(0)"; }}
+            >
+              <i className="fas fa-user"></i> Acceso
+            </button>
           </Link>
 
-          {/* DESKTOP NAV */}
-          <nav className="nav-menu">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                to={item.path}
-                className={`nav-link ${isActive(item.path) ? "active" : ""}`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* MOBILE MENU TOGGLE */}
-          <button className="menu-toggle" onClick={toggleMobileMenu}>
+          <button
+            onClick={toggleMobileMenu}
+            style={{
+              display: "none",
+              background: "none",
+              border: "none",
+              fontSize: "1.5rem",
+              color: "#5A0C28",
+              cursor: "pointer",
+            }}
+            className="mobile-toggle"
+          >
             <i className={`fas fa-${mobileMenuOpen ? "times" : "bars"}`}></i>
           </button>
         </div>
+      </div>
 
-        {/* MOBILE MENU */}
-        <div className={`mobile-menu ${mobileMenuOpen ? "open" : ""}`}>
-          <nav className="mobile-nav">
+      {/* Menú móvil */}
+      {mobileMenuOpen && (
+        <div style={{
+          background: "white",
+          borderTop: "1px solid rgba(212,175,55,0.2)",
+          padding: "1rem 1.25rem",
+        }}>
+          <nav style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 to={item.path}
-                className={`mobile-nav-link ${isActive(item.path) ? "active" : ""}`}
                 onClick={closeMobileMenu}
+                style={{
+                  color: isActive(item.path) ? "#9D2449" : "#5A0C28",
+                  fontWeight: 600,
+                  padding: "0.5rem 0",
+                  borderLeft: isActive(item.path) ? "4px solid #D4AF37" : "4px solid transparent",
+                  paddingLeft: "0.5rem",
+                }}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
         </div>
-      </div>
+      )}
+
+      <style>{`
+        @media (max-width: 768px) {
+          nav:not(.mobile-menu nav) { display: none; }
+          .mobile-toggle { display: block !important; }
+        }
+      `}</style>
     </header>
   );
 }

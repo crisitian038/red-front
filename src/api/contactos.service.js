@@ -1,53 +1,42 @@
 import api from "./api";
 import publicApi from "./publicApi";
 
-export const getContactos = async () => {
-  const token = localStorage.getItem("token");
-  console.log("🔑 Token en localStorage:", token ? "✅ Presente" : "❌ NO PRESENTE");
-  if (token) {
-    console.log("📝 Token (primeros 50 caracteres):", token.substring(0, 50) + "...");
-  }
-  
+/**
+ * 🔹 Obtener contactos (SIEMPRE devuelve array)
+ */
+export const getContactos = async (page = 0, size = 10) => {
   try {
-    const res = await api.get("/contactos");
-
-    if (Array.isArray(res.data)) {
-      return res.data;
-    }
-
-    if (res.data.content) {
-      return res.data.content;
-    }
-
-    return [];
-  } catch (error) {
-    console.error("❌ Error en getContactos:", {
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      data: error.response?.data,
+    const res = await api.get("/contactos", {
+      params: { page, size },
     });
-    throw error;
-  }
-};
 
-export const crearContacto = async (datos) => {
-  try {
-    const res = await publicApi.post("/contactos", datos);
-    return res.data;
+    // 🔥 CLAVE: devolver SOLO content
+    return res.data?.content || [];
+
   } catch (error) {
-    console.error("❌ Error en crearContacto:", error);
-    console.error("📊 Response Status:", error.response?.status);
-    console.error("📊 Response Data:", error.response?.data);
-    console.error("📊 Response Headers:", error.response?.headers);
+    console.error("❌ Error en getContactos:", error.response?.data || error);
     throw error;
   }
 };
 
-export const marcarRevisado = async (id) => {
-  await api.put(`/contactos/${id}/estado/REVISADA`);
+/**
+ * 🔹 Crear contacto
+ */
+export const crearContacto = async (datos) => {
+  const res = await publicApi.post("/contactos", datos);
+  return res.data;
 };
 
-export const deshabilitarContacto = async (id) => {
-  await api.put(`/contactos/${id}/estado/DESHABILITADA`);
+/**
+ * 🔹 Cambiar estado dinámico
+ */
+export const cambiarEstadoContacto = async (id, estado) => {
+  const res = await api.put(`/contactos/${id}/estado/${estado}`);
+  return res.data;
 };
 
+export const marcarRevisado = (id) =>
+  cambiarEstadoContacto(id, "REVISADA");
+
+export const deshabilitarContacto = (id) =>
+  cambiarEstadoContacto(id, "DESHABILITADA");

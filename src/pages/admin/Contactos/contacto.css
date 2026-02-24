@@ -1,0 +1,20 @@
+.estado-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.estado-row .label {
+  font-weight: 600;
+  color: var(--azul-oscuro);
+}
+
+.estado-badge {
+  padding: 6px 16px;
+  border-radius: 25px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: inline-block;
+}

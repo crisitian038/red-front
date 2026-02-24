@@ -1,9 +1,17 @@
 import { useNavigate, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 import "../../assets/styles/global.css";
 
 export default function ErrorPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Detectar si es error de conexión o 404
   const isConnectionError = window.__API_ERROR__ === "No hay conexión con el servidor";
@@ -18,7 +26,7 @@ export default function ErrorPage() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        padding: "20px",
+        padding: isMobile ? "20px" : "30px",
         position: "relative",
         overflow: "hidden",
       }}
@@ -27,8 +35,8 @@ export default function ErrorPage() {
       <div
         style={{
           position: "absolute",
-          width: "500px",
-          height: "500px",
+          width: isMobile ? "300px" : "500px",
+          height: isMobile ? "300px" : "500px",
           background: "rgba(212, 175, 55, 0.1)",
           borderRadius: "50%",
           top: "-150px",
@@ -39,8 +47,8 @@ export default function ErrorPage() {
       <div
         style={{
           position: "absolute",
-          width: "400px",
-          height: "400px",
+          width: isMobile ? "250px" : "400px",
+          height: isMobile ? "250px" : "400px",
           background: "rgba(255, 255, 255, 0.05)",
           borderRadius: "50%",
           bottom: "-100px",
@@ -52,49 +60,112 @@ export default function ErrorPage() {
       {/* Error Card */}
       <div
         style={{
-          background: "rgba(255, 255, 255, 0.95)",
-          borderRadius: "16px",
-          padding: "50px 40px",
+          background: "white",
+          borderRadius: "32px",
+          padding: isMobile ? "40px 25px" : "60px 50px",
           width: "100%",
-          maxWidth: "500px",
-          boxShadow: "0 20px 60px rgba(0, 0, 0, 0.3)",
-          backdropFilter: "blur(10px)",
-          border: "1px solid rgba(255, 255, 255, 0.3)",
+          maxWidth: "600px",
+          boxShadow: "0 30px 60px rgba(0, 0, 0, 0.3)",
           position: "relative",
           zIndex: 1,
           textAlign: "center",
+          border: "1px solid rgba(212,175,55,0.2)",
         }}
       >
-        {/* Icono de Error */}
+        {/* Icono decorativo con círculo */}
         <div
           style={{
-            fontSize: "64px",
-            marginBottom: "20px",
+            width: "100px",
+            height: "100px",
+            margin: "0 auto 25px",
+            background: "rgba(212,175,55,0.1)",
+            borderRadius: "50%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "3px solid #D4AF37",
             animation: "pulse 2s infinite",
           }}
         >
-          {isConnectionError ? "🌐" : "⚠️"}
+          <i
+            className={`fas ${isConnectionError ? "fa-wifi" : "fa-exclamation-triangle"}`}
+            style={{
+              fontSize: "3rem",
+              color: "#8c1d40",
+            }}
+          ></i>
         </div>
 
-        {/* Código de Error */}
+        {/* Título con doble línea */}
         <h1
           style={{
-            fontSize: isConnectionError ? "2.5rem" : "4rem",
-            color: "#9D2449",
-            margin: "0 0 10px",
-            fontWeight: "800",
-          }}
-        >
-          {isConnectionError ? "ERROR DE CONEXIÓN" : `Error ${errorCode}`}
-        </h1>
-
-        {/* Mensaje de Error */}
-        <p
-          style={{
-            fontSize: "1.2rem",
+            fontSize: isConnectionError
+              ? isMobile
+                ? "1.8rem"
+                : "2.2rem"
+              : isMobile
+              ? "2.5rem"
+              : "3.5rem",
             color: "#5A0C28",
             margin: "0 0 10px",
-            fontWeight: "600",
+            fontWeight: 800,
+            letterSpacing: "-0.02em",
+            position: "relative",
+            paddingBottom: "20px",
+          }}
+        >
+          {isConnectionError ? "Error de conexión" : `Error ${errorCode}`}
+          <span
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "80px",
+              height: "4px",
+              background: "#D4AF37",
+              borderRadius: "4px",
+            }}
+          ></span>
+          <span
+            style={{
+              position: "absolute",
+              bottom: "-4px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: "40px",
+              height: "8px",
+              borderRadius: "4px",
+            }}
+          ></span>
+        </h1>
+
+        {/* Badge con código (si no es conexión) */}
+        {!isConnectionError && (
+          <div
+            style={{
+              display: "inline-block",
+              background: "#D4AF37",
+              color: "#5A0C28",
+              padding: "6px 20px",
+              borderRadius: "40px",
+              fontSize: "0.9rem",
+              fontWeight: 700,
+              marginBottom: "15px",
+              border: "1px solid rgba(90,12,40,0.2)",
+            }}
+          >
+            Código {errorCode}
+          </div>
+        )}
+
+        {/* Mensaje principal */}
+        <p
+          style={{
+            fontSize: isMobile ? "1rem" : "1.2rem",
+            color: "#374151",
+            margin: "0 0 10px",
+            fontWeight: 600,
           }}
         >
           {isConnectionError
@@ -105,10 +176,10 @@ export default function ErrorPage() {
         {/* Descripción */}
         <p
           style={{
-            fontSize: "0.95rem",
+            fontSize: isMobile ? "0.9rem" : "1rem",
             color: "#6b7280",
-            margin: "0 0 30px",
-            lineHeight: "1.6",
+            margin: "0 0 35px",
+            lineHeight: 1.6,
           }}
         >
           {isConnectionError
@@ -120,66 +191,78 @@ export default function ErrorPage() {
         <div
           style={{
             display: "flex",
-            gap: "12px",
+            gap: isMobile ? "12px" : "16px",
             justifyContent: "center",
             flexWrap: "wrap",
           }}
         >
+          {/* Botón Reintentar (dorado) */}
           <button
             onClick={() => window.location.reload()}
             style={{
-              backgroundColor: "#9D2449",
-              color: "white",
+              background: "#D4AF37",
+              color: "#5A0C28",
               border: "none",
-              padding: "12px 30px",
+              padding: isMobile ? "14px 28px" : "16px 36px",
               fontSize: "1rem",
-              fontWeight: "600",
-              borderRadius: "8px",
+              fontWeight: 700,
+              borderRadius: "40px",
               cursor: "pointer",
-              transition: "all 0.3s ease",
+              transition: "all 0.2s",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "10px",
+              boxShadow: "0 8px 16px rgba(212,175,55,0.25)",
             }}
             onMouseEnter={(e) => {
-              e.target.style.backgroundColor = "#5A0C28";
-              e.target.style.transform = "translateY(-2px)";
-              e.target.style.boxShadow = "0 8px 15px rgba(0,0,0,0.2)";
+              e.currentTarget.style.background = "#C99B2E";
+              e.currentTarget.style.transform = "translateY(-3px)";
+              e.currentTarget.style.boxShadow = "0 16px 24px rgba(212,175,55,0.35)";
             }}
             onMouseLeave={(e) => {
-              e.target.style.backgroundColor = "#9D2449";
-              e.target.style.transform = "translateY(0)";
-              e.target.style.boxShadow = "none";
+              e.currentTarget.style.background = "#D4AF37";
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "0 8px 16px rgba(212,175,55,0.25)";
             }}
           >
-            <i className="fas fa-refresh"></i>
-              Reintentar
+            <i className="fas fa-redo-alt"></i>
+            Reintentar
           </button>
 
+          {/* Botón Ir al Inicio (outline vino) */}
           <button
             onClick={() => navigate("/")}
             style={{
-              backgroundColor: "transparent",
-              color: "#9D2449",
-              border: "2px solid #9D2449",
-              padding: "10px 28px",
+              background: "transparent",
+              color: "#5A0C28",
+              border: "2px solid #5A0C28",
+              padding: isMobile ? "14px 28px" : "16px 36px",
               fontSize: "1rem",
-              fontWeight: "600",
-              borderRadius: "8px",
+              fontWeight: 700,
+              borderRadius: "40px",
               cursor: "pointer",
-              transition: "all 0.3s ease",
+              transition: "all 0.2s",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "10px",
             }}
             onMouseEnter={(e) => {
-              e.target.style.backgroundColor = "#9D2449";
-              e.target.style.color = "white";
-              e.target.style.transform = "translateY(-2px)";
-              e.target.style.boxShadow = "0 8px 15px rgba(0,0,0,0.2)";
+              e.currentTarget.style.background = "#5A0C28";
+              e.currentTarget.style.color = "white";
+              e.currentTarget.style.transform = "translateY(-3px)";
+              e.currentTarget.style.boxShadow = "0 12px 20px rgba(90,12,40,0.2)";
             }}
             onMouseLeave={(e) => {
-              e.target.style.backgroundColor = "transparent";
-              e.target.style.color = "#9D2449";
-              e.target.style.transform = "translateY(0)";
-              e.target.style.boxShadow = "none";
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = "#5A0C28";
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "none";
             }}
-          ><i className="fas fa-home"></i>
-             Ir al Inicio
+          >
+            <i className="fas fa-home"></i>
+            Ir al Inicio
           </button>
         </div>
 
@@ -187,36 +270,38 @@ export default function ErrorPage() {
         {import.meta.env.DEV && (
           <div
             style={{
-              marginTop: "30px",
-              padding: "15px",
+              marginTop: "35px",
+              padding: "20px",
               backgroundColor: "#f3f4f6",
-              borderRadius: "8px",
+              borderRadius: "16px",
               textAlign: "left",
               fontSize: "0.85rem",
               color: "#374151",
-              maxHeight: "100px",
+              maxHeight: "120px",
               overflow: "auto",
+              border: "1px solid rgba(212,175,55,0.2)",
             }}
           >
-            <strong>Ruta actual:</strong> {location.pathname}
+            <strong style={{ color: "#5A0C28" }}>Ruta actual:</strong> {location.pathname}
             <br />
-            <strong>Error:</strong>{" "}
+            <strong style={{ color: "#5A0C28" }}>Error:</strong>{" "}
             {isConnectionError
               ? "Servidor no disponible"
-              : `${errorCode} ${errorMessage}`}
+              : `${errorCode} - ${errorMessage}`}
           </div>
         )}
       </div>
 
+      {/* Animación de pulso */}
       <style>{`
         @keyframes pulse {
           0%, 100% {
-            opacity: 1;
             transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(212,175,55,0.4);
           }
           50% {
-            opacity: 0.7;
             transform: scale(1.05);
+            box-shadow: 0 0 0 10px rgba(212,175,55,0);
           }
         }
       `}</style>

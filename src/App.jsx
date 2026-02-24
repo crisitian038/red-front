@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import PrivateRoute from "./routes/PrivateRoute";
 import ScrollToTop from "./components/ScrollToTopScrollToTop";
 import Home from "./pages/Home/home";
 import Login from "./pages/Login/login";
@@ -12,11 +13,17 @@ import Noticias from "./pages/Noticias/Noticias";
 import ErrorPage from "./pages/Error/ErrorPage";
 import NoticiaDetalle from "./pages/Noticias/NoticiaDetalle";
 
+import BachilleratoPage from "./pages/OfertaEducativa/programas/BachilleratoPage";
+import Bachillerato286Page from "./pages/OfertaEducativa/programas/Bachillerato286Page" 
+import InglesPage from "./pages/OfertaEducativa/programas/InglesPage";
+import CarrerasEjecutivasPage from "./pages/OfertaEducativa/programas/CarrerasEjecutivasPage";
+import TitulacionExperienciaPage from "./pages/OfertaEducativa/programas/TitulacionExperienciaPage";
 
+/*
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem("token");
   return token ? children : <Navigate to="/login" />;
-};
+};*/
 
 export default function App() {
   return (
@@ -36,6 +43,11 @@ export default function App() {
         <Route path="/noticias" element={<Noticias />} />
         <Route path="/noticias/:id" element={<NoticiaDetalle />} />
 
+  <Route path="/bachillerato" element={<BachilleratoPage />} />
+  <Route path="/bachillerato-286" element={<Bachillerato286Page />} />
+  <Route path="/ingles" element={<InglesPage />} />
+  <Route path="/carreras-ejecutivas" element={<CarrerasEjecutivasPage />} />
+  <Route path="/titulacion-experiencia" element={<TitulacionExperienciaPage />} />
 
         {/* ADMIN - Accesible para cualquier usuario autenticado */}
         <Route

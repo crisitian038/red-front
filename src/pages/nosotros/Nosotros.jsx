@@ -104,6 +104,43 @@ export default function Nosotros() {
         }}
       >
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+          {/*<h2
+              style={{
+                textAlign: "center",
+                fontSize: isMobile ? "clamp(2rem, 6vw, 2.5rem)" : "2.5rem",
+                fontWeight: 800,
+                color: "#5A0C28",
+                marginBottom: "50px",
+                position: "relative",
+                paddingBottom: "20px",
+                letterSpacing: "-0.02em",
+              }}
+            >
+              Nuestra Misión y Valores
+              <span
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  width: "100px",
+                  height: "4px",
+                  background: "#D4AF37",
+                  borderRadius: "4px",
+                }}
+              ></span>
+              <span
+                style={{
+                  position: "absolute",
+                  bottom: "-4px",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  width: "50px",
+                  height: "8px",
+                  borderRadius: "4px",
+                }}
+              ></span>
+            </h2>*/}
           {/* ===== MISIÓN Y VALORES ===== */}
           <div
             style={{

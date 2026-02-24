@@ -1,26 +1,25 @@
 import api from "./api";
 import publicApi from "./publicApi";
 
-export const getInscripciones = async (page = 0) => {
+export const getInscripciones = async () => {
   try {
-    const res = await api.get(`/inscripciones?page=${page}&size=10`);
-    console.log("✅ Inscripciones cargadas:", res.data);
-    
-    // Normalizar respuesta
+    const res = await api.get(`/inscripciones?page=0&size=10000`);
+
     if (Array.isArray(res.data)) {
       return res.data;
     }
+
     if (res.data.content) {
       return res.data.content;
     }
-    return res.data || [];
+
+    return [];
   } catch (error) {
     console.error("❌ Error al cargar inscripciones:", error);
-    console.error("📊 Status:", error.response?.status);
-    console.error("📊 Data:", error.response?.data);
     throw error;
   }
 };
+
 
 export const crearInscripcion = async (datos) => {
   try {
