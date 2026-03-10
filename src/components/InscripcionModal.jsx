@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useOnline from "../hooks/useOnline";
 import { createPortal } from "react-dom";
 import { crearInscripcion } from "../api/inscripciones.service.js";
 import { crearInglesInscripcion } from "../api/ingles.api.js";
@@ -19,6 +20,7 @@ export default function InscripcionModal({ carrera, onClose, programaTipo = "gen
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const isOnline = useOnline();
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -66,6 +68,10 @@ export default function InscripcionModal({ carrera, onClose, programaTipo = "gen
       return;
     }
 
+    if (!isOnline) {
+      setError("No hay conexión a internet. No se puede enviar el formulario.");
+      return;
+    }
     setLoading(true);
     setError("");
 
@@ -185,6 +191,26 @@ export default function InscripcionModal({ carrera, onClose, programaTipo = "gen
 
         {/* CONTENIDO DEL FORMULARIO */}
         <div style={{ padding: "30px" }}>
+          {/* mensaje cuando no hay conexión */}
+          {!isOnline && (
+            <div
+              style={{
+                backgroundColor: "#fee2e2",
+                borderLeft: "6px solid #b91c1c",
+                borderRadius: "12px",
+                padding: "16px 20px",
+                marginBottom: "25px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                color: "#991b1b"
+              }}
+            >
+              <i className="fas fa-exclamation-triangle" style={{ fontSize: "1.5rem", color: "#b91c1c" }}></i>
+              <span style={{ fontWeight: 500 }}>No hay conexión a internet. No se puede enviar la información.</span>
+            </div>
+          )}
+
           {success && (
             <div
               style={{
@@ -451,7 +477,7 @@ export default function InscripcionModal({ carrera, onClose, programaTipo = "gen
               </button>
               <button
                 type="submit"
-                disabled={loading || success}
+                disabled={loading || success || !isOnline}
                 style={{
                   background: loading || success ? "#ccc" : "#D4AF37",
                   border: "none",

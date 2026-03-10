@@ -5,6 +5,7 @@ import SharedFooter from "../../components/SharedFooter";
 import { getNoticiasPublicadas } from "../../api/noticias.api";
 import "../../assets/styles/global.css";
 import "../../assets/styles/noticias.css";
+import ChatBot from "../../components/ChatBot";
 
 export default function Noticias() {
   const [noticias, setNoticias] = useState([]);
@@ -53,10 +54,9 @@ export default function Noticias() {
     <div className="noticias-container">
       <SharedHeader />
 
-      {/* HERO SECTION */}
       <section
         style={{
-          background: "linear-gradient(135deg, rgba(90, 12, 40, 0.95), rgba(157, 36, 73, 0.9))",
+          background: "linear-gradient(135deg,  #5A0C28, #8c1d40)",
           color: "white",
           padding: isMobile ? "80px 20px" : "100px 20px",
           textAlign: "center",
@@ -132,7 +132,6 @@ export default function Noticias() {
         </div>
       </section>
 
-      {/* CONTENIDO PRINCIPAL */}
       <section
         style={{
           padding: isMobile ? "60px 20px" : "80px 20px",
@@ -140,7 +139,6 @@ export default function Noticias() {
         }}
       >
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          {/* ===== BUSCADOR Y FILTROS ===== */}
           <div
             style={{
               background: "white",
@@ -158,7 +156,6 @@ export default function Noticias() {
             onMouseEnter={(e) => (e.currentTarget.style.boxShadow = "0 20px 40px rgba(212,175,55,0.15)")}
             onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "0 15px 35px rgba(0,0,0,0.05)")}
           >
-            {/* Búsqueda */}
             <div style={{ display: "flex", alignItems: "center", flex: 1, gap: "10px" }}>
               <i className="fas fa-search" style={{ color: "#8c1d40", fontSize: "1.1rem" }}></i>
               <input
@@ -177,7 +174,6 @@ export default function Noticias() {
               />
             </div>
 
-            {/* Selector de orden */}
             <div style={{ display: "flex", alignItems: "center", gap: "10px", position: "relative" }}>
               <i className="fas fa-calendar-alt" style={{ color: "#8c1d40", fontSize: "1rem" }}></i>
               <select
@@ -213,7 +209,6 @@ export default function Noticias() {
               </select>
             </div>
 
-            {/* Contador de resultados */}
             <div
               style={{
                 background: "rgba(212,175,55,0.1)",
@@ -233,7 +228,6 @@ export default function Noticias() {
             </div>
           </div>
 
-          {/* ===== GRID DE NOTICIAS ===== */}
           <div
             style={{
               display: "grid",
@@ -302,7 +296,6 @@ export default function Noticias() {
                     e.currentTarget.style.boxShadow = "0 15px 35px rgba(0,0,0,0.05)";
                   }}
                 >
-                  {/* Imagen con zoom */}
                   {noticia.imagen && (
                     <div style={{ position: "relative", height: "200px", overflow: "hidden" }}>
                       <div
@@ -323,7 +316,6 @@ export default function Noticias() {
                     </div>
                   )}
 
-                  {/* Contenido */}
                   <div style={{ padding: "25px", display: "flex", flexDirection: "column", flex: 1 }}>
                     <h3
                       style={{
@@ -409,6 +401,7 @@ export default function Noticias() {
           </div>
         </div>
       </section>
+<ChatBot />
 
       <SharedFooter />
     </div>

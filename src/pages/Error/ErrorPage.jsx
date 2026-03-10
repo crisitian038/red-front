@@ -13,8 +13,9 @@ export default function ErrorPage() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Detectar si es error de conexión o 404
-  const isConnectionError = window.__API_ERROR__ === "No hay conexión con el servidor";
+  // Detectar si es error de conexión, offline o 404
+  const isOffline = !navigator.onLine;
+  const isConnectionError = !isOffline && window.__API_ERROR__ === "No hay conexión con el servidor";
   const errorCode = location.state?.status || 404;
   const errorMessage = location.state?.message || "Página no encontrada";
 
@@ -168,7 +169,9 @@ export default function ErrorPage() {
             fontWeight: 600,
           }}
         >
-          {isConnectionError
+          {isOffline
+            ? "No tienes conexión a internet"
+            : isConnectionError
             ? "No se pudo conectar con el servidor"
             : errorMessage}
         </p>
@@ -182,10 +185,11 @@ export default function ErrorPage() {
             lineHeight: 1.6,
           }}
         >
-          {isConnectionError
-            ? "Por favor, verifica que el servidor esté funcionando en http://localhost:8080 e intenta de nuevo."
-            : "La página que intentas acceder no existe o ya no está disponible."}
-        </p>
+          {isOffline
+            ? "Revisa tu conexión de internet e intenta nuevamente."
+            : isConnectionError
+            ? "Por favor, verifica que el servidor esté funcionando en http://localhost:8081 e intenta de nuevo."
+            : "La página que intentas acceder no existe o ya no está disponible."}        </p>
 
         {/* Botones de Acción */}
         <div

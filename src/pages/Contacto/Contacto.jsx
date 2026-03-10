@@ -4,6 +4,7 @@ import SharedFooter from "../../components/SharedFooter";
 import { crearContacto } from "../../api/contactos.service";
 import "../../assets/styles/global.css";
 import "../../assets/styles/contacto.css";
+import ChatBot from "../../components/ChatBot";
 
 export default function Contacto() {
   const [formData, setFormData] = useState({
@@ -106,7 +107,7 @@ export default function Contacto() {
       {/* HERO SECTION */}
       <section
         style={{
-          background: "linear-gradient(135deg, rgba(90, 12, 40, 0.95), rgba(157, 36, 73, 0.9))",
+          background: "linear-gradient(135deg,  #5A0C28, #8c1d40)",
           color: "white",
           padding: isMobile ? "80px 20px" : "100px 20px",
           textAlign: "center",
@@ -339,6 +340,8 @@ export default function Contacto() {
           </div>
         </div>
       </section>
+
+<ChatBot />
 
       <SharedFooter />
     </div>

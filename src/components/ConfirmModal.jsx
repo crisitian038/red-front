@@ -1,7 +1,10 @@
 import React from 'react';
+import { useState, useEffect } from 'react';
+import useOnline from '../hooks/useOnline';
 import ReactDOM from 'react-dom';
 
 export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirmar', cancelText = 'Cancelar', type = 'danger' }) {
+  const isOnline = useOnline();
   if (!isOpen) return null;
 
   const getButtonStyle = () => {
@@ -61,6 +64,11 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
         <h3 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#5A0C28', marginBottom: '15px' }}>{title}</h3>
         <p style={{ color: '#374151', marginBottom: '25px', lineHeight: 1.6 }}>{message}</p>
         <div style={{ display: 'flex', gap: '15px', justifyContent: 'flex-end' }}>
+          {!isOnline && (
+            <span style={{ color: '#b91c1c', alignSelf: 'center' }}>
+              Sin conexión: la acción no se ejecutará
+            </span>
+          )}
           <button
             onClick={onClose}
             style={{
@@ -79,7 +87,8 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
             {cancelText}
           </button>
           <button
-            onClick={() => { onConfirm(); onClose(); }}
+            onClick={() => { if (isOnline) { onConfirm(); onClose(); } }}
+            disabled={!isOnline}
             style={{
               background: buttonStyle.background,
               border: 'none',

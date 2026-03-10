@@ -1,23 +1,18 @@
 import api from "./api";
 import publicApi from "./publicApi";
 
-// ================= HELPER =================
-/**
- * Convertir ruta de imagen local a URL del backend
- */
+
 const fixImageUrl = (noticia) => {
   if (noticia && noticia.imagen && noticia.imagen.startsWith("/uploads/")) {
     return {
       ...noticia,
-      imagen: `http://localhost:8080${noticia.imagen}`
+      imagen: `http://localhost:8081${noticia.imagen}`
     };
   }
   return noticia;
 };
 
-/**
- * Convertir URLs en lista de noticias
- */
+
 const fixImageUrls = (noticias) => {
   if (Array.isArray(noticias)) {
     return noticias.map(fixImageUrl);
@@ -25,9 +20,7 @@ const fixImageUrls = (noticias) => {
   return fixImageUrl(noticias);
 };
 
-// ================= ADMIN =================
 
-// ✅ Crear noticia (archivo o URL)
 export const crearNoticia = async (datos) => {
   const tieneArchivo = datos.imagenFile instanceof File;
 

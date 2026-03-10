@@ -1,7 +1,26 @@
 /* ===========================================
    VARIABLES GLOBALES - PALETA DE LA IMAGEN
    =========================================== */
-:root {
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* Animación flotante */
+@keyframes floatIcon {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-40px) rotate(8deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+
+   :root {
   /* Colores exactos de la imagen */
   --color-black: #161a1d;          /* Neutral Black C */
   --color-wine: #9b2247;           /* 7420 C - Rojo vino principal */

@@ -1,11 +1,18 @@
 import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../assets/styles/navbar.css";
 import logo from "/src/assets/icons/red-fundacion.png";
 
 export default function SharedHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const location = useLocation();
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
   const closeMobileMenu = () => setMobileMenuOpen(false);
@@ -31,12 +38,12 @@ export default function SharedHeader() {
       top: 0,
       zIndex: 1000,
     }}>
-      {/* Barra superior con contacto (sin botón tema) */}
+      {/* Barra superior con contacto */}
       <div style={{
         background: "#5A0C28",
         color: "white",
         padding: "0.3rem 0",
-        fontSize: "0.8rem",
+        fontSize: isMobile ? "0.7rem" : "0.8rem",
       }}>
         <div style={{
           maxWidth: "1200px",
@@ -45,12 +52,13 @@ export default function SharedHeader() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
+          gap: isMobile ? "0.3rem" : "0",
         }}>
-          <div style={{ display: "flex", gap: "1.5rem" }}>
-            <span><i className="fas fa-phone-alt" style={{ marginRight: "0.5rem", color: "#D4AF37" }}></i>800 0440 189</span>
-            <span><i className="fas fa-envelope" style={{ marginRight: "0.5rem", color: "#D4AF37" }}></i>admin@rededucativamexico.org</span>
+          <div style={{ display: "flex", gap: isMobile ? "0.8rem" : "1.5rem", flexWrap: "wrap" }}>
+            <span><i className="fas fa-phone-alt" style={{ marginRight: "0.3rem", color: "#D4AF37" }}></i>{!isMobile && "800 0440 189"}</span>
+            <span><i className="fas fa-envelope" style={{ marginRight: "0.3rem", color: "#D4AF37" }}></i>{!isMobile && "admin@rededucativamexico.org"}</span>
           </div>
-          {/* Botón de tema eliminado */}
         </div>
       </div>
 
@@ -65,11 +73,11 @@ export default function SharedHeader() {
       }}>
         {/* Logo */}
         <Link to="/" onClick={closeMobileMenu} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <img src={logo} alt="Red Educativa México" style={{ width: "150px", height: "auto" }} />
+          <img src={logo} alt="Red Educativa México" style={{ width: isMobile ? "120px" : "150px", height: "auto" }} />
         </Link>
 
-        {/* Menú desktop */}
-        <nav style={{ display: "flex", gap: "2rem", alignItems: "center", flexWrap: "wrap" }}>
+        {/* Menú desktop (oculto en móvil) */}
+        <nav style={{ display: isMobile ? "none" : "flex", gap: "2rem", alignItems: "center", flexWrap: "wrap" }}>
           {navItems.map((item) => (
             <Link
               key={item.label}
@@ -99,9 +107,9 @@ export default function SharedHeader() {
               color: "#5A0C28",
               border: "none",
               borderRadius: "40px",
-              padding: "0.5rem 1.5rem",
+              padding: isMobile ? "0.4rem 1rem" : "0.5rem 1.5rem",
               fontWeight: 700,
-              fontSize: "0.9rem",
+              fontSize: isMobile ? "0.8rem" : "0.9rem",
               cursor: "pointer",
               transition: "all 0.2s",
               display: "flex",
@@ -112,59 +120,64 @@ export default function SharedHeader() {
             onMouseEnter={(e) => { e.currentTarget.style.background = "#C99B2E"; e.currentTarget.style.transform = "translateY(-2px)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.background = "#D4AF37"; e.currentTarget.style.transform = "translateY(0)"; }}
             >
-              <i className="fas fa-user"></i> Acceso
+              <i className="fas fa-user"></i> {!isMobile && "Acceso"}
             </button>
           </Link>
 
           <button
             onClick={toggleMobileMenu}
             style={{
-              display: "none",
+              display: isMobile ? "block" : "none",
               background: "none",
               border: "none",
               fontSize: "1.5rem",
               color: "#5A0C28",
               cursor: "pointer",
             }}
-            className="mobile-toggle"
           >
             <i className={`fas fa-${mobileMenuOpen ? "times" : "bars"}`}></i>
           </button>
         </div>
       </div>
 
-      {/* Menú móvil */}
-      {mobileMenuOpen && (
-        <div style={{
-          background: "white",
-          borderTop: "1px solid rgba(212,175,55,0.2)",
-          padding: "1rem 1.25rem",
-        }}>
-          <nav style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                to={item.path}
-                onClick={closeMobileMenu}
-                style={{
-                  color: isActive(item.path) ? "#9D2449" : "#5A0C28",
-                  fontWeight: 600,
-                  padding: "0.5rem 0",
-                  borderLeft: isActive(item.path) ? "4px solid #D4AF37" : "4px solid transparent",
-                  paddingLeft: "0.5rem",
-                }}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      )}
+      {/* Menú móvil con transición */}
+      <div style={{
+        maxHeight: mobileMenuOpen ? "500px" : "0",
+        overflow: "hidden",
+        transition: "max-height 0.3s ease-in-out",
+        background: "white",
+        borderTop: mobileMenuOpen ? "1px solid rgba(212,175,55,0.2)" : "none",
+      }}>
+        {mobileMenuOpen && (
+          <div style={{ padding: "1rem 1.25rem" }}>
+            <nav style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              {navItems.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.path}
+                  onClick={closeMobileMenu}
+                  style={{
+                    color: isActive(item.path) ? "#9D2449" : "#5A0C28",
+                    fontWeight: 600,
+                    padding: "0.5rem 0",
+                    borderLeft: isActive(item.path) ? "4px solid #D4AF37" : "4px solid transparent",
+                    paddingLeft: "0.5rem",
+                    textDecoration: "none",
+                  }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
+      </div>
 
       <style>{`
-        @media (max-width: 768px) {
-          nav:not(.mobile-menu nav) { display: none; }
-          .mobile-toggle { display: block !important; }
+        @media (max-width: 480px) {
+          .top-bar-left span {
+            font-size: 0.65rem;
+          }
         }
       `}</style>
     </header>

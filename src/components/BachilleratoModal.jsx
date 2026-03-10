@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import useOnline from "../hooks/useOnline";
 import { createPortal } from "react-dom";
 import { crearBachillerato } from "../api/bachillerato.api";
 
@@ -14,6 +15,7 @@ export default function BachilleratoModal({ onClose }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const isOnline = useOnline();
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -62,6 +64,8 @@ export default function BachilleratoModal({ onClose }) {
 
     // Validar checkbox de aceptación
     if (!form.aceptaEdad) return setError("Debes aceptar el requisito de edad mínima");
+
+    if (!isOnline) return setError("No hay conexión a internet. No se puede enviar el formulario.");
 
     try {
       setLoading(true);
@@ -177,6 +181,24 @@ export default function BachilleratoModal({ onClose }) {
 
         {/* CONTENIDO DEL FORMULARIO */}
         <div style={{ padding: "30px" }}>
+          {!isOnline && (
+            <div
+              style={{
+                backgroundColor: "#fee2e2",
+                borderLeft: "6px solid #b91c1c",
+                borderRadius: "12px",
+                padding: "16px 20px",
+                marginBottom: "25px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                color: "#991b1b"
+              }}
+            >
+              <i className="fas fa-exclamation-triangle" style={{ fontSize: "1.5rem", color: "#b91c1c" }}></i>
+              <span style={{ fontWeight: 500 }}>No hay conexión a internet. No se puede enviar la información.</span>
+            </div>
+          )}
           {success && (
             <div
               style={{
@@ -443,7 +465,7 @@ export default function BachilleratoModal({ onClose }) {
               </button>
               <button
                 type="submit"
-                disabled={loading || success}
+                disabled={loading || success || !isOnline}
                 style={{
                   background: loading || success ? "#ccc" : "#D4AF37",
                   border: "none",

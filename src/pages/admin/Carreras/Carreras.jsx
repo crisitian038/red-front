@@ -12,7 +12,6 @@ import ConfirmModal from "../../../components/ConfirmModal";
 const ITEMS_PER_PAGE = 10;
 
 export default function Carreras() {
-  // --- ESTADOS ORIGINALES ---
   const [carreras, setCarreras] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +30,6 @@ export default function Carreras() {
   const [selectedCarrera, setSelectedCarrera] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
-  // Estados para el modal de confirmación
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmTitle, setConfirmTitle] = useState("");
@@ -48,7 +46,6 @@ export default function Carreras() {
     cargarCarreras();
   }, []);
 
-  // --- LÓGICA DE CARGA ---
   const cargarCarreras = async () => {
     try {
       setLoading(true);
@@ -71,7 +68,6 @@ export default function Carreras() {
       : { background: "#ffe9e9", color: "#c62828", border: "#f44336" };
   };
 
-  // Filtros
   const carrerasFiltradas = carreras.filter(carrera => {
     const pasaFiltroEstado = 
       filtroEstado === "TODAS" ||
@@ -87,13 +83,11 @@ export default function Carreras() {
     return pasaFiltroEstado && pasaFiltroBusqueda;
   });
 
-  // Paginación
   const totalPages = Math.ceil(carrerasFiltradas.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const carrerasPaginadas = carrerasFiltradas.slice(startIndex, endIndex);
 
-  // Manejadores de formulario
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const newValue = type === "checkbox" ? checked : value;
@@ -196,7 +190,6 @@ export default function Carreras() {
     setShowForm(false);
   };
 
-  // Exportación
   const getExportData = () => carrerasFiltradas.map(c => ({
     Nombre: c.nombre,
     Descripción: c.descripcion,
@@ -208,14 +201,13 @@ export default function Carreras() {
   const handleExportarExcel = () => exportToExcel(getExportData(), `carreras`, `Carreras`);
   const handleExportarPDF = () => exportToPDF(getExportData(), `carreras`, `Reporte de Carreras`);
 
-  // Sidebar con verificaciones
   const handleSelectCarrera = (carrera) => {
     setSelectedCarrera(carrera);
-    console.log("📌 Carrera seleccionada:", carrera);
+    console.log(" Carrera seleccionada:", carrera);
 
     const sidebar = document.getElementById("sidebar-admin");
     if (!sidebar) {
-      console.warn("⚠️ Sidebar no encontrado (id 'sidebar-admin')");
+      console.warn(" Sidebar no encontrado (id 'sidebar-admin')");
       return;
     }
 
@@ -226,13 +218,13 @@ export default function Carreras() {
     if (titleEl) {
       titleEl.textContent = "Detalle de Carrera";
     } else {
-      console.warn("⚠️ Elemento .sidebar-title no encontrado");
+      console.warn(" Elemento .sidebar-title no encontrado");
     }
 
     if (subtitleEl) {
       subtitleEl.textContent = carrera.nombre;
     } else {
-      console.warn("⚠️ Elemento .sidebar-subtitle no encontrado");
+      console.warn(" Elemento .sidebar-subtitle no encontrado");
     }
 
     if (contentEl) {
@@ -278,7 +270,6 @@ export default function Carreras() {
 
   return (
     <div style={{ padding: isMobile ? "20px" : "30px", background: "#fafafc", minHeight: "100vh" }}>
-      {/* ENCABEZADO */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -312,7 +303,6 @@ export default function Carreras() {
           </div>
         </div>
 
-        {/* BOTONES ACCIÓN */}
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <button
             onClick={() => {
@@ -408,7 +398,6 @@ export default function Carreras() {
         </div>
       </div>
 
-      {/* ALERTAS */}
       {error && (
         <div style={{
           background: "#ffe9e9",
@@ -445,7 +434,6 @@ export default function Carreras() {
         </div>
       )}
 
-      {/* FILTROS DE ESTADO */}
       <div style={{
         display: "flex",
         gap: "10px",
@@ -489,7 +477,6 @@ export default function Carreras() {
         ))}
       </div>
 
-      {/* FORMULARIO */}
       {showForm && (
         <div style={{
           background: "white",
@@ -513,7 +500,6 @@ export default function Carreras() {
           </h3>
 
           <form onSubmit={handleSubmit}>
-            {/* Nombre */}
             <div style={{ marginBottom: "20px" }}>
               <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
                 Nombre de la Carrera *
@@ -539,7 +525,6 @@ export default function Carreras() {
               />
             </div>
 
-            {/* Descripción */}
             <div style={{ marginBottom: "20px" }}>
               <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
                 Descripción corta *
@@ -565,7 +550,6 @@ export default function Carreras() {
               />
             </div>
 
-            {/* Modalidad */}
             <div style={{ marginBottom: "20px" }}>
               <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
                 Modalidad *
@@ -593,7 +577,6 @@ export default function Carreras() {
               </select>
             </div>
 
-            {/* Activa */}
             <div style={{
               display: "flex",
               alignItems: "center",
@@ -618,7 +601,6 @@ export default function Carreras() {
               <span style={{ fontWeight: 600, color: "#5A0C28" }}>Carrera Activa (Visible para alumnos)</span>
             </div>
 
-            {/* Botones */}
             <div style={{ display: "flex", gap: "15px", justifyContent: "flex-end" }}>
               <button
                 type="button"
@@ -689,7 +671,6 @@ export default function Carreras() {
         </div>
       )}
 
-      {/* BÚSQUEDA */}
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -744,7 +725,6 @@ export default function Carreras() {
         </div>
       </div>
 
-      {/* TABLA */}
       {loading && !showForm ? (
         <div style={{
           textAlign: "center",
@@ -881,7 +861,6 @@ export default function Carreras() {
             </table>
           </div>
 
-          {/* PAGINACIÓN */}
           <div style={{
             display: "flex",
             justifyContent: "space-between",
@@ -969,7 +948,6 @@ export default function Carreras() {
         </>
       )}
 
-      {/* MODAL DE CONFIRMACIÓN */}
       <ConfirmModal
         isOpen={confirmModalOpen}
         onClose={() => setConfirmModalOpen(false)}

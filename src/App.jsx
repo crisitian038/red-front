@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import PrivateRoute from "./routes/PrivateRoute";
 import ScrollToTop from "./components/ScrollToTopScrollToTop";
 import Home from "./pages/Home/home";
@@ -11,7 +12,14 @@ import Sucursales from "./pages/Sucursales/Sucursales"
 import Ruta286 from "./pages/Ruta286/Ruta286";
 import Noticias from "./pages/Noticias/Noticias";
 import ErrorPage from "./pages/Error/ErrorPage";
+import OfflinePage from "./pages/Error/OfflinePage";
+import NetworkStatus from "./components/NetworkStatus";
 import NoticiaDetalle from "./pages/Noticias/NoticiaDetalle";
+
+// NetworkListener es un placeholder - NetworkStatus maneja todo
+function NetworkListener() {
+  return null;
+}
 
 import BachilleratoPage from "./pages/OfertaEducativa/programas/BachilleratoPage";
 import Bachillerato286Page from "./pages/OfertaEducativa/programas/Bachillerato286Page" 
@@ -28,8 +36,10 @@ const PrivateRoute = ({ children }) => {
 export default function App() {
   return (
     <BrowserRouter>
-    <ScrollToTop />
-    
+      <NetworkListener />
+      <NetworkStatus />
+      <ScrollToTop />
+      
       <Routes>
 
         {/* PUBLICO */}
@@ -60,6 +70,7 @@ export default function App() {
         />
 
         {/* ERROR PAGES */}
+        <Route path="/offline" element={<OfflinePage />} />
         <Route path="/error" element={<ErrorPage />} />
         <Route path="*" element={<ErrorPage />} />
 

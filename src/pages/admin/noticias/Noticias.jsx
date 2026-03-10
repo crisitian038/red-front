@@ -200,7 +200,7 @@ export default function Noticias() {
       imagenUrl: (noticia.imagen && noticia.imagen.startsWith("http")) ? noticia.imagen : "",
       imagenFile: null,
       imagenPreview: noticia.imagen
-  ? `http://localhost:8080${noticia.imagen}`
+  ? `http://localhost:8081${noticia.imagen}`
   : "",
       publicada: noticia.publicada
     });

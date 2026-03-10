@@ -28,6 +28,8 @@ export default function CarrerasEjecutivasAdmin() {
   const [filtroEstado, setFiltroEstado] = useState("TODAS");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCarrera, setSelectedCarrera] = useState(null);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirmTitle, setConfirmTitle] = useState("");
@@ -35,7 +37,9 @@ export default function CarrerasEjecutivasAdmin() {
   const [confirmType, setConfirmType] = useState("danger");
 
   useEffect(() => {
-    cargarCarreras();
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const cargarCarreras = async () => {
@@ -52,6 +56,31 @@ export default function CarrerasEjecutivasAdmin() {
     }
   };
 
+  useEffect(() => {
+    cargarCarreras();
+  }, []);
+
+  // Filtros
+  const carrerasFiltradas = carreras.filter(carrera => {
+    const pasaFiltroEstado = 
+      filtroEstado === "TODAS" ||
+      (filtroEstado === "ACTIVAS" && carrera.activa === true) ||
+      (filtroEstado === "INACTIVAS" && carrera.activa === false);
+
+    const pasaFiltroBusqueda = 
+      !searchTerm.trim() ||
+      carrera.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      carrera.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
+
+    return pasaFiltroEstado && pasaFiltroBusqueda;
+  });
+
+  // Paginación
+  const totalPages = Math.ceil(carrerasFiltradas.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const carrerasPaginadas = carrerasFiltradas.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+  // Handlers de formulario
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const newValue = type === "checkbox" ? checked : value;
@@ -98,6 +127,13 @@ export default function CarrerasEjecutivasAdmin() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleCancel = () => {
+    setFormData({ nombre: "", descripcion: "", modalidad: "EN LÍNEA", activa: true });
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  // Modal de confirmación
   const openConfirmModal = (title, message, onConfirm, type = "danger") => {
     setConfirmTitle(title);
     setConfirmMessage(message);
@@ -106,7 +142,7 @@ export default function CarrerasEjecutivasAdmin() {
     setConfirmModalOpen(true);
   };
 
-  const handleToggleEstado = async (id, nuevoEstado) => {
+  const handleToggleEstado = (id, nuevoEstado) => {
     const accion = nuevoEstado ? 'activar' : 'desactivar';
     openConfirmModal(
       `Confirmar ${accion}`,
@@ -148,12 +184,7 @@ export default function CarrerasEjecutivasAdmin() {
     );
   };
 
-  const handleCancel = () => {
-    setFormData({ nombre: "", descripcion: "", modalidad: "EN LÍNEA", activa: true });
-    setEditingId(null);
-    setShowForm(false);
-  };
-
+  // Exportación
   const getExportData = () => carrerasFiltradas.map(c => ({
     Nombre: c.nombre,
     Descripción: c.descripcion,
@@ -164,345 +195,638 @@ export default function CarrerasEjecutivasAdmin() {
   const handleExportarExcel = () => exportToExcel(getExportData(), `carreras-ejecutivas`, `Carreras Ejecutivas`);
   const handleExportarPDF = () => exportToPDF(getExportData(), `carreras-ejecutivas`, `Carreras Ejecutivas`);
 
-  const carrerasFiltradas = carreras.filter(carrera => {
-    const pasaFiltroEstado = 
-      filtroEstado === "TODAS" ||
-      (filtroEstado === "ACTIVAS" && carrera.activa === true) ||
-      (filtroEstado === "INACTIVAS" && carrera.activa === false);
+  // Sidebar
+  const handleSelectCarrera = (carrera) => {
+    setSelectedCarrera(carrera);
+    const sidebar = document.getElementById("sidebar-admin");
+    if (!sidebar) return;
 
-    const pasaFiltroBusqueda = 
-      !searchTerm.trim() ||
-      carrera.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      carrera.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
+    sidebar.querySelector(".sidebar-title").textContent = "Detalle de Carrera Ejecutiva";
+    sidebar.querySelector(".sidebar-subtitle").textContent = carrera.nombre;
 
-    return pasaFiltroEstado && pasaFiltroBusqueda;
-  });
-
-  const totalPages = Math.ceil(carrerasFiltradas.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const carrerasPaginadas = carrerasFiltradas.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+    const content = sidebar.querySelector(".glossary-content");
+    content.innerHTML = `
+      <div class="glossary-entry">
+        <strong>Modalidad:</strong>
+        <div class="content">${carrera.modalidad}</div>
+      </div>
+      <div class="glossary-entry">
+        <strong>Descripción:</strong>
+        <div class="content">${carrera.descripcion || "Sin descripción"}</div>
+      </div>
+      <div class="glossary-entry" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
+        <strong style="color: #5A0C28;">Estado:</strong>
+        <span style="
+          background: ${carrera.activa ? "#e6f7e6" : "#ffe9e9"};
+          color: ${carrera.activa ? "#2e7d32" : "#c62828"};
+          padding: 6px 16px;
+          border-radius: 40px;
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 0.5px;
+          border: 1px solid ${carrera.activa ? "#4CAF50" : "#f44336"}40;
+          display: inline-block;
+        ">
+          ${carrera.activa ? "ACTIVA" : "INACTIVA"}
+        </span>
+      </div>
+    `;
+  };
 
   return (
-    <div style={{ padding: "30px", background: "#fafafc", minHeight: "100vh" }}>
-      {/* Alerts */}
+    <div style={{ padding: isMobile ? "20px" : "30px", background: "#fafafc", minHeight: "100vh" }}>
+      {/* ENCABEZADO */}
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: "20px",
+        marginBottom: "30px"
+      }}>
+        <div>
+          <h1 style={{
+            fontSize: isMobile ? "1.8rem" : "2.2rem",
+            fontWeight: 800,
+            color: "#5A0C28",
+            marginBottom: "5px",
+            position: "relative",
+            paddingBottom: "15px"
+          }}>
+             Panel de Administración — Carreras Ejecutivas
+            <span style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              width: "80px",
+              height: "4px",
+              background: "#D4AF37",
+              borderRadius: "4px"
+            }}></span>
+          </h1>
+          <div style={{ color: "#6b7280", fontSize: "0.95rem" }}>
+            Gestiona las carreras ejecutivas disponibles.
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button
+            onClick={() => {
+              setShowForm(!showForm);
+              if (showForm) {
+                setEditingId(null);
+                setFormData({ nombre: "", descripcion: "", modalidad: "EN LÍNEA", activa: true });
+              }
+            }}
+            style={{
+              background: showForm ? "#f44336" : "#5A0C28",
+              border: "none",
+              borderRadius: "40px",
+              padding: "10px 20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontWeight: 600,
+              color: "white",
+              cursor: "pointer",
+              transition: "all 0.2s",
+              boxShadow: "0 4px 12px rgba(90,12,40,0.2)"
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = showForm ? "#d32f2f" : "#8c1d40"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = showForm ? "#f44336" : "#5A0C28"; }}
+          >
+            <i className={`fas fa-${showForm ? "times" : "plus"}`}></i>
+            {showForm ? "Cerrar" : (editingId ? "Editando..." : "Nueva Carrera")}
+          </button>
+
+          <button
+            onClick={cargarCarreras}
+            style={{
+              background: "white",
+              border: "1px solid #e0e0e0",
+              borderRadius: "40px",
+              padding: "10px 20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontWeight: 600,
+              color: "#5A0C28",
+              cursor: "pointer",
+              transition: "all 0.2s"
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "#f5f5f5"; e.currentTarget.style.borderColor = "#D4AF37"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "white"; e.currentTarget.style.borderColor = "#e0e0e0"; }}
+          >
+            <i className="fas fa-sync-alt"></i> Actualizar
+          </button>
+
+          <button
+            onClick={handleExportarExcel}
+            style={{
+              background: "white",
+              border: "1px solid #e0e0e0",
+              borderRadius: "40px",
+              padding: "10px 20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontWeight: 600,
+              color: "#5A0C28",
+              cursor: "pointer",
+              transition: "all 0.2s"
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "#f5f5f5"; e.currentTarget.style.borderColor = "#D4AF37"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "white"; e.currentTarget.style.borderColor = "#e0e0e0"; }}
+          >
+            <i className="fas fa-file-excel" style={{ color: "#2e7d32" }}></i> Excel
+          </button>
+
+          <button
+            onClick={handleExportarPDF}
+            style={{
+              background: "white",
+              border: "1px solid #e0e0e0",
+              borderRadius: "40px",
+              padding: "10px 20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontWeight: 600,
+              color: "#5A0C28",
+              cursor: "pointer",
+              transition: "all 0.2s"
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = "#f5f5f5"; e.currentTarget.style.borderColor = "#D4AF37"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "white"; e.currentTarget.style.borderColor = "#e0e0e0"; }}
+          >
+            <i className="fas fa-file-pdf" style={{ color: "#c62828" }}></i> PDF
+          </button>
+        </div>
+      </div>
+
+      {/* ALERTAS */}
       {error && (
         <div style={{
-          background: "#fee",
-          border: "1px solid #f44336",
-          color: "#c62828",
-          padding: "15px 20px",
-          borderRadius: "12px",
-          marginBottom: "20px"
+          background: "#ffe9e9",
+          borderLeft: "6px solid #c62828",
+          borderRadius: "16px",
+          padding: "16px 20px",
+          marginBottom: "25px",
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          color: "#8b1e1e",
+          fontWeight: 500
         }}>
-          {error}
+          <i className="fas fa-exclamation-circle" style={{ fontSize: "1.5rem", color: "#c62828" }}></i>
+          <span>{error}</span>
         </div>
       )}
+
       {success && (
         <div style={{
-          background: "#e8f5e9",
-          border: "1px solid #4CAF50",
-          color: "#2e7d32",
-          padding: "15px 20px",
-          borderRadius: "12px",
-          marginBottom: "20px"
+          background: "#e6f7e6",
+          borderLeft: "6px solid #2e7d32",
+          borderRadius: "16px",
+          padding: "16px 20px",
+          marginBottom: "25px",
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          color: "#1e3a1e",
+          fontWeight: 500
         }}>
-          ✓ {success}
+          <i className="fas fa-check-circle" style={{ fontSize: "1.5rem", color: "#2e7d32" }}></i>
+          <span>{success}</span>
         </div>
       )}
 
-      {/* Form Toggle Button */}
-      {!showForm && (
-        <button
-          onClick={() => setShowForm(true)}
-          style={{
-            background: "#D4AF37",
-            color: "#5A0C28",
-            padding: "12px 28px",
-            borderRadius: "40px",
-            border: "none",
-            fontWeight: 700,
-            cursor: "pointer",
-            marginBottom: "30px",
-            boxShadow: "0 4px 12px rgba(212,175,55,0.3)"
-          }}
-        >
-          <i className="fas fa-plus"></i> Nueva Carrera Ejecutiva
-        </button>
-      )}
+      {/* FILTROS DE ESTADO */}
+      <div style={{
+        display: "flex",
+        gap: "10px",
+        flexWrap: "wrap",
+        marginBottom: "25px"
+      }}>
+        {["TODAS", "ACTIVAS", "INACTIVAS"].map((status) => (
+          <button
+            key={status}
+            onClick={() => {
+              setFiltroEstado(status);
+              setCurrentPage(1);
+            }}
+            style={{
+              background: filtroEstado === status ? "#D4AF37" : "white",
+              color: filtroEstado === status ? "#5A0C28" : "#5A0C28",
+              border: filtroEstado === status ? "none" : "1px solid #e0e0e0",
+              padding: "8px 20px",
+              borderRadius: "40px",
+              fontWeight: 600,
+              fontSize: "0.9rem",
+              cursor: "pointer",
+              transition: "all 0.2s",
+              boxShadow: filtroEstado === status ? "0 4px 12px rgba(212,175,55,0.3)" : "none"
+            }}
+            onMouseEnter={(e) => {
+              if (filtroEstado !== status) {
+                e.currentTarget.style.background = "#f5f5f5";
+                e.currentTarget.style.borderColor = "#D4AF37";
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (filtroEstado !== status) {
+                e.currentTarget.style.background = "white";
+                e.currentTarget.style.borderColor = "#e0e0e0";
+              }
+            }}
+          >
+            {status}
+          </button>
+        ))}
+      </div>
 
-      {/* Form */}
+      {/* BÚSQUEDA */}
+      <div style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: "15px",
+        marginBottom: "25px"
+      }}>
+        <div style={{
+          background: "white",
+          borderRadius: "50px",
+          padding: "4px 4px 4px 20px",
+          display: "flex",
+          alignItems: "center",
+          boxShadow: "0 5px 15px rgba(0,0,0,0.03)",
+          border: "1px solid rgba(212,175,55,0.2)",
+          flex: "1 1 300px"
+        }}>
+          <i className="fas fa-search" style={{ color: "#8c1d40", fontSize: "1rem", marginRight: "10px" }}></i>
+          <input
+            type="text"
+            placeholder="Buscar por nombre o descripción..."
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+            style={{
+              flex: 1,
+              padding: "12px 0",
+              border: "none",
+              outline: "none",
+              fontSize: "0.95rem",
+              background: "transparent"
+            }}
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm("")}
+              style={{
+                background: "none",
+                border: "none",
+                padding: "8px 12px",
+                color: "#999",
+                cursor: "pointer",
+                fontSize: "1rem"
+              }}
+            >
+              <i className="fas fa-times"></i>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* FORMULARIO */}
       {showForm && (
         <div style={{
           background: "white",
-          borderRadius: "24px",
-          padding: "30px",
+          borderRadius: "32px",
+          padding: isMobile ? "30px 25px" : "40px 35px",
           marginBottom: "30px",
-          boxShadow: "0 15px 35px rgba(0,0,0,0.05)"
+          boxShadow: "0 20px 40px rgba(0,0,0,0.05)",
+          border: "1px solid rgba(212,175,55,0.2)"
         }}>
-          <h3 style={{ color: "#5A0C28", marginBottom: "20px" }}>
-            {editingId ? "Editar Carrera" : "Nueva Carrera Ejecutiva"}
+          <h3 style={{
+            fontSize: "1.5rem",
+            fontWeight: 700,
+            color: "#5A0C28",
+            marginBottom: "25px",
+            display: "flex",
+            alignItems: "center",
+            gap: "10px"
+          }}>
+            <i className={`fas fa-${editingId ? "edit" : "plus"}`} style={{ color: "#D4AF37" }}></i>
+            {editingId ? "Editar Carrera Ejecutiva" : "Nueva Carrera Ejecutiva"}
           </h3>
+
           <form onSubmit={handleSubmit}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginBottom: "20px" }}>
+            <div style={{ marginBottom: "20px" }}>
+              <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
+                Nombre de la Carrera *
+              </label>
               <input
                 type="text"
                 name="nombre"
-                placeholder="Nombre de la carrera"
                 value={formData.nombre}
                 onChange={handleChange}
                 required
+                placeholder="Ej. Dirección de Proyectos"
                 style={{
-                  padding: "12px 16px",
-                  borderRadius: "12px",
+                  width: "100%",
+                  padding: "14px 16px",
+                  fontSize: "1rem",
                   border: "1px solid #e0e0e0",
-                  fontSize: "1rem"
+                  borderRadius: "16px",
+                  outline: "none",
+                  transition: "border 0.2s, box-shadow 0.2s"
                 }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
               />
+            </div>
+
+            <div style={{ marginBottom: "20px" }}>
+              <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
+                Descripción
+              </label>
+              <textarea
+                name="descripcion"
+                value={formData.descripcion}
+                onChange={handleChange}
+                rows="4"
+                placeholder="Describe la carrera"
+                style={{
+                  width: "100%",
+                  padding: "14px 16px",
+                  fontSize: "1rem",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "16px",
+                  outline: "none",
+                  transition: "border 0.2s, box-shadow 0.2s",
+                  resize: "vertical"
+                }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
+              />
+            </div>
+
+            <div style={{ marginBottom: "20px" }}>
+              <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
+                Modalidad *
+              </label>
               <select
                 name="modalidad"
                 value={formData.modalidad}
                 onChange={handleChange}
                 style={{
-                  padding: "12px 16px",
-                  borderRadius: "12px",
+                  width: "100%",
+                  padding: "14px 16px",
+                  fontSize: "1rem",
                   border: "1px solid #e0e0e0",
-                  fontSize: "1rem"
+                  borderRadius: "16px",
+                  outline: "none",
+                  background: "white",
+                  cursor: "pointer"
                 }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
               >
-                <option>EN LÍNEA</option>
-                <option>PRESENCIAL</option>
-                <option>HÍBRIDA</option>
+                <option value="EN LÍNEA">En Línea</option>
+                <option value="PRESENCIAL">Presencial</option>
+                <option value="HÍBRIDA">Híbrida</option>
               </select>
             </div>
-            <textarea
-              name="descripcion"
-              placeholder="Descripción de la carrera"
-              value={formData.descripcion}
-              onChange={handleChange}
-              rows={4}
-              style={{
-                width: "100%",
-                padding: "12px 16px",
-                borderRadius: "12px",
-                border: "1px solid #e0e0e0",
-                fontSize: "1rem",
-                marginBottom: "20px",
-                fontFamily: "inherit"
-              }}
-            />
-            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "20px" }}>
+
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              marginBottom: "30px",
+              padding: "10px",
+              background: "#fafafc",
+              borderRadius: "16px"
+            }}>
               <input
                 type="checkbox"
                 name="activa"
                 checked={formData.activa}
                 onChange={handleChange}
-                style={{ cursor: "pointer" }}
-              />
-              <label style={{ cursor: "pointer", color: "#5A0C28" }}>Carrera activa</label>
-            </div>
-            <div style={{ display: "flex", gap: "15px" }}>
-              <button
-                type="submit"
-                disabled={loading}
                 style={{
-                  background: "#4CAF50",
-                  color: "white",
-                  padding: "12px 28px",
-                  borderRadius: "40px",
-                  border: "none",
-                  fontWeight: 700,
-                  cursor: loading ? "not-allowed" : "pointer",
-                  opacity: loading ? 0.6 : 1
+                  width: "20px",
+                  height: "20px",
+                  accentColor: "#D4AF37",
+                  cursor: "pointer"
                 }}
-              >
-                {editingId ? "Actualizar" : "Crear"}
-              </button>
+              />
+              <span style={{ fontWeight: 600, color: "#5A0C28" }}>Carrera activa (visible para usuarios)</span>
+            </div>
+
+            <div style={{ display: "flex", gap: "15px", justifyContent: "flex-end" }}>
               <button
                 type="button"
                 onClick={handleCancel}
                 style={{
-                  background: "#f44336",
-                  color: "white",
-                  padding: "12px 28px",
+                  background: "transparent",
+                  border: "2px solid #5A0C28",
+                  color: "#5A0C28",
+                  padding: "14px 28px",
                   borderRadius: "40px",
+                  fontSize: "1rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.2s"
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = "#5A0C28"; e.currentTarget.style.color = "white"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#5A0C28"; }}
+              >
+                <i className="fas fa-times"></i> Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  background: loading ? "#ccc" : "#D4AF37",
                   border: "none",
+                  color: "#5A0C28",
+                  padding: "14px 32px",
+                  borderRadius: "40px",
+                  fontSize: "1rem",
                   fontWeight: 700,
-                  cursor: "pointer"
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  cursor: loading ? "default" : "pointer",
+                  transition: "all 0.2s",
+                  boxShadow: loading ? "none" : "0 8px 16px rgba(212,175,55,0.25)"
+                }}
+                onMouseEnter={(e) => {
+                  if (!loading) {
+                    e.currentTarget.style.background = "#C99B2E";
+                    e.currentTarget.style.transform = "translateY(-3px)";
+                    e.currentTarget.style.boxShadow = "0 16px 24px rgba(212,175,55,0.35)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!loading) {
+                    e.currentTarget.style.background = "#D4AF37";
+                    e.currentTarget.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "0 8px 16px rgba(212,175,55,0.25)";
+                  }
                 }}
               >
-                Cancelar
+                {loading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin"></i>
+                    {editingId ? "Guardando..." : "Creando..."}
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-save"></i>
+                    {editingId ? "Actualizar" : "Crear Carrera"}
+                  </>
+                )}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Filters & Search */}
-      <div style={{
-        display: "flex",
-        gap: "20px",
-        marginBottom: "30px",
-        flexWrap: "wrap",
-        alignItems: "center"
-      }}>
-        <input
-          type="text"
-          placeholder="Buscar carrera..."
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1);
-          }}
-          style={{
-            padding: "12px 16px",
-            borderRadius: "12px",
-            border: "1px solid #e0e0e0",
-            fontSize: "1rem",
-            flex: 1,
-            minWidth: "200px"
-          }}
-        />
-        <select
-          value={filtroEstado}
-          onChange={(e) => {
-            setFiltroEstado(e.target.value);
-            setCurrentPage(1);
-          }}
-          style={{
-            padding: "12px 16px",
-            borderRadius: "12px",
-            border: "1px solid #e0e0e0",
-            fontSize: "1rem"
-          }}
-        >
-          <option>TODAS</option>
-          <option>ACTIVAS</option>
-          <option>INACTIVAS</option>
-        </select>
-        <button
-          onClick={handleExportarExcel}
-          style={{
-            background: "#17a2b8",
-            color: "white",
-            padding: "10px 20px",
-            borderRadius: "8px",
-            border: "none",
-            cursor: "pointer",
-            fontWeight: 600
-          }}
-        >
-          📊 Excel
-        </button>
-        <button
-          onClick={handleExportarPDF}
-          style={{
-            background: "#dc3545",
-            color: "white",
-            padding: "10px 20px",
-            borderRadius: "8px",
-            border: "none",
-            cursor: "pointer",
-            fontWeight: 600
-          }}
-        >
-          📄 PDF
-        </button>
-      </div>
-
-      {/* Table */}
+      {/* TABLA */}
       {loading && carrerasPaginadas.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "40px" }}>
-          <i className="fas fa-spinner fa-spin" style={{ fontSize: "2rem", color: "#D4AF37" }}></i>
+        <div style={{
+          textAlign: "center",
+          padding: "60px",
+          background: "white",
+          borderRadius: "24px",
+          boxShadow: "0 10px 25px rgba(0,0,0,0.03)"
+        }}>
+          <i className="fas fa-spinner fa-spin" style={{ fontSize: "2rem", color: "#D4AF37", marginBottom: "15px", display: "block" }}></i>
+          <span style={{ color: "#5A0C28", fontSize: "1.1rem" }}>Cargando carreras...</span>
         </div>
       ) : carrerasFiltradas.length === 0 ? (
         <div style={{
+          textAlign: "center",
+          padding: "60px",
           background: "white",
           borderRadius: "24px",
-          padding: "40px",
-          textAlign: "center",
-          color: "#999"
+          boxShadow: "0 15px 35px rgba(0,0,0,0.05)"
         }}>
-          No hay carreras para mostrar
+          <i className="fas fa-clipboard-list" style={{ fontSize: "3rem", color: "#D4AF37", marginBottom: "20px", display: "block" }}></i>
+          <h3 style={{ fontSize: "1.5rem", color: "#5A0C28", marginBottom: "10px" }}>No hay carreras para mostrar</h3>
         </div>
       ) : (
         <>
           <div style={{
             background: "white",
             borderRadius: "24px",
-            overflow: "hidden",
-            boxShadow: "0 15px 35px rgba(0,0,0,0.05)"
+            overflow: "auto",
+            boxShadow: "0 15px 35px rgba(0,0,0,0.05)",
+            border: "1px solid rgba(212,175,55,0.1)",
+            marginBottom: "20px"
           }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              minWidth: "800px"
+            }}>
               <thead>
-                <tr style={{ background: "linear-gradient(145deg, #5A0C28, #8c1d40)", color: "white" }}>
-                  <th style={{ padding: "16px", textAlign: "left", fontWeight: 700 }}>Nombre</th>
-                  <th style={{ padding: "16px", textAlign: "left", fontWeight: 700 }}>Modalidad</th>
-                  <th style={{ padding: "16px", textAlign: "left", fontWeight: 700 }}>Estado</th>
-                  <th style={{ padding: "16px", textAlign: "center", fontWeight: 700 }}>Acciones</th>
+                <tr style={{ background: "#5A0C28", color: "white" }}>
+                  <th style={{ padding: "16px", textAlign: "left", fontWeight: 600, fontSize: "0.9rem" }}>Nombre</th>
+                  <th style={{ padding: "16px", textAlign: "left", fontWeight: 600, fontSize: "0.9rem" }}>Modalidad</th>
+                  <th style={{ padding: "16px", textAlign: "center", fontWeight: 600, fontSize: "0.9rem" }}>Estado</th>
+                  <th style={{ padding: "16px", textAlign: "center", fontWeight: 600, fontSize: "0.9rem" }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {carrerasPaginadas.map((carrera, idx) => (
                   <tr
                     key={carrera.id}
+                    onClick={() => handleSelectCarrera(carrera)}
                     style={{
-                      borderBottom: "1px solid #e0e0e0",
-                      background: idx % 2 === 0 ? "#fafafc" : "white"
+                      background: idx % 2 === 0 ? "#fafafc" : "white",
+                      cursor: "pointer",
+                      borderBottom: "1px solid rgba(212,175,55,0.1)",
+                      transition: "background 0.2s"
                     }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = "#f0f0f0"}
+                    onMouseLeave={(e) => e.currentTarget.style.background = idx % 2 === 0 ? "#fafafc" : "white"}
                   >
-                    <td style={{ padding: "16px", fontWeight: 600, color: "#5A0C28" }}>
+                    <td style={{ padding: "16px", fontSize: "0.95rem", color: "#374151", fontWeight: 600 }}>
                       {carrera.nombre}
                     </td>
-                    <td style={{ padding: "16px", color: "#666" }}>
+                    <td style={{ padding: "16px", fontSize: "0.95rem", color: "#374151" }}>
                       {carrera.modalidad}
                     </td>
-                    <td style={{ padding: "16px" }}>
-                      <button
-                        onClick={() => handleToggleEstado(carrera.id, !carrera.activa)}
-                        style={{
-                          background: carrera.activa ? "#4CAF50" : "#f44336",
-                          color: "white",
-                          padding: "6px 16px",
-                          borderRadius: "40px",
-                          border: "none",
-                          cursor: "pointer",
-                          fontSize: "0.75rem",
-                          fontWeight: 700
-                        }}
-                      >
+                    <td style={{ padding: "16px", textAlign: "center" }}>
+                      <span style={{
+                        background: carrera.activa ? "#e6f7e6" : "#ffe9e9",
+                        color: carrera.activa ? "#2e7d32" : "#c62828",
+                        padding: "6px 16px",
+                        borderRadius: "40px",
+                        fontSize: "0.8rem",
+                        fontWeight: 700,
+                        letterSpacing: "0.5px",
+                        border: `1px solid ${carrera.activa ? "#4CAF50" : "#f44336"}40`,
+                        display: "inline-block"
+                      }}>
                         {carrera.activa ? "ACTIVA" : "INACTIVA"}
-                      </button>
+                      </span>
                     </td>
                     <td style={{ padding: "16px", textAlign: "center" }}>
-                      <button
-                        onClick={() => handleEdit(carrera)}
-                        style={{
-                          background: "#2196F3",
-                          color: "white",
-                          padding: "6px 12px",
-                          borderRadius: "6px",
-                          border: "none",
-                          cursor: "pointer",
-                          marginRight: "8px",
-                          fontSize: "0.75rem"
-                        }}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={() => handleDelete(carrera.id)}
-                        style={{
-                          background: "#f44336",
-                          color: "white",
-                          padding: "6px 12px",
-                          borderRadius: "6px",
-                          border: "none",
-                          cursor: "pointer",
-                          fontSize: "0.75rem"
-                        }}
-                      >
-                        Eliminar
-                      </button>
+                      <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEdit(carrera);
+                          }}
+                          style={{
+                            background: "#5A0C28",
+                            color: "white",
+                            border: "none",
+                            padding: "8px 14px",
+                            borderRadius: "40px",
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            cursor: "pointer",
+                            transition: "all 0.2s"
+                          }}
+                          onMouseEnter={(e) => { e.currentTarget.style.background = "#8c1d40"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.background = "#5A0C28"; e.currentTarget.style.transform = "translateY(0)"; }}
+                        >
+                          <i className="fas fa-edit"></i> Editar
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(carrera.id);
+                          }}
+                          style={{
+                            background: "#f44336",
+                            color: "white",
+                            border: "none",
+                            padding: "8px 14px",
+                            borderRadius: "40px",
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            cursor: "pointer",
+                            transition: "all 0.2s"
+                          }}
+                          onMouseEnter={(e) => { e.currentTarget.style.background = "#d32f2f"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.background = "#f44336"; e.currentTarget.style.transform = "translateY(0)"; }}
+                        >
+                          <i className="fas fa-trash"></i> Eliminar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -510,44 +834,105 @@ export default function CarrerasEjecutivasAdmin() {
             </table>
           </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "20px" }}>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  style={{
-                    padding: "8px 16px",
-                    borderRadius: "8px",
-                    border: page === currentPage ? "none" : "1px solid #e0e0e0",
-                    background: page === currentPage ? "#D4AF37" : "white",
-                    color: page === currentPage ? "#5A0C28" : "#666",
-                    cursor: "pointer",
-                    fontWeight: page === currentPage ? 700 : 400
-                  }}
-                >
-                  {page}
-                </button>
-              ))}
+          {/* PAGINACIÓN */}
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "15px"
+          }}>
+            <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <button
+                onClick={() => setCurrentPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                style={{
+                  background: "white",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "40px",
+                  padding: "8px 16px",
+                  color: currentPage === 1 ? "#ccc" : "#5A0C28",
+                  cursor: currentPage === 1 ? "default" : "pointer",
+                  transition: "all 0.2s",
+                  fontWeight: 500
+                }}
+                onMouseEnter={(e) => { if (currentPage !== 1) e.currentTarget.style.background = "#f5f5f5"; }}
+                onMouseLeave={(e) => { if (currentPage !== 1) e.currentTarget.style.background = "white"; }}
+              >
+                ‹ Anterior
+              </button>
+              <div style={{ display: "flex", gap: "5px", margin: "0 10px" }}>
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .slice(Math.max(0, currentPage - 2), Math.min(totalPages, currentPage + 3))
+                  .map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        borderRadius: "50%",
+                        background: currentPage === page ? "#D4AF37" : "white",
+                        color: currentPage === page ? "#5A0C28" : "#5A0C28",
+                        border: currentPage === page ? "none" : "1px solid #e0e0e0",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        transition: "all 0.2s"
+                      }}
+                      onMouseEnter={(e) => {
+                        if (currentPage !== page) {
+                          e.currentTarget.style.background = "#f5f5f5";
+                          e.currentTarget.style.borderColor = "#D4AF37";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (currentPage !== page) {
+                          e.currentTarget.style.background = "white";
+                          e.currentTarget.style.borderColor = "#e0e0e0";
+                        }
+                      }}
+                    >
+                      {page}
+                    </button>
+                  ))}
+              </div>
+              <button
+                onClick={() => setCurrentPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                style={{
+                  background: "white",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "40px",
+                  padding: "8px 16px",
+                  color: currentPage === totalPages ? "#ccc" : "#5A0C28",
+                  cursor: currentPage === totalPages ? "default" : "pointer",
+                  transition: "all 0.2s",
+                  fontWeight: 500
+                }}
+                onMouseEnter={(e) => { if (currentPage !== totalPages) e.currentTarget.style.background = "#f5f5f5"; }}
+                onMouseLeave={(e) => { if (currentPage !== totalPages) e.currentTarget.style.background = "white"; }}
+              >
+                Siguiente ›
+              </button>
             </div>
-          )}
+            <span style={{ color: "#6b7280", fontSize: "0.9rem" }}>
+              Mostrando {carrerasFiltradas.length > 0 ? startIndex + 1 : 0}-{Math.min(startIndex + ITEMS_PER_PAGE, carrerasFiltradas.length)} de {carrerasFiltradas.length}
+            </span>
+          </div>
         </>
       )}
 
-      {/* Confirm Modal */}
-      {confirmModalOpen && (
-        <ConfirmModal
-          title={confirmTitle}
-          message={confirmMessage}
-          onConfirm={() => {
-            confirmAction();
-            setConfirmModalOpen(false);
-          }}
-          onCancel={() => setConfirmModalOpen(false)}
-          type={confirmType}
-        />
-      )}
+      {/* MODAL DE CONFIRMACIÓN */}
+      <ConfirmModal
+        isOpen={confirmModalOpen}
+        onClose={() => setConfirmModalOpen(false)}
+        onConfirm={confirmAction}
+        title={confirmTitle}
+        message={confirmMessage}
+        confirmText="Sí, continuar"
+        cancelText="Cancelar"
+        type={confirmType}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import {
   getUsuarios,
   crearUsuario,
@@ -40,6 +40,10 @@ export default function Usuarios() {
   const [confirmTitle, setConfirmTitle] = useState("");
   const [confirmMessage, setConfirmMessage] = useState("");
   const [confirmType, setConfirmType] = useState("danger");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -710,57 +714,112 @@ export default function Usuarios() {
               />
             </div>
 
-            {/* Contraseña */}
-            <div>
-              <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
-                Contraseña {editingId && "(dejar vacío para no cambiar)"} *
-              </label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleFormChange}
-                placeholder={editingId ? "Nueva contraseña" : "Mínimo 6 caracteres"}
-                required={!editingId}
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  fontSize: "1rem",
-                  border: "1px solid #e0e0e0",
-                  borderRadius: "16px",
-                  outline: "none",
-                  transition: "border 0.2s, box-shadow 0.2s"
-                }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
-              />
-            </div>
+{/* Contraseña */}
+<div>
+  <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
+    Contraseña {editingId && "(dejar vacío para no cambiar)"} *
+  </label>
+  <div style={{ position: "relative" }}>
+    <input
+      type={showPassword ? "text" : "password"}
+      name="password"
+      value={formData.password}
+      onChange={handleFormChange}
+      placeholder={editingId ? "Nueva contraseña" : "Mínimo 6 caracteres"}
+      required={!editingId}
+      style={{
+        width: "100%",
+        padding: "14px 50px 14px 16px",
+        fontSize: "1rem",
+        border: "1px solid #e0e0e0",
+        borderRadius: "16px",
+        outline: "none",
+        transition: "border 0.2s, box-shadow 0.2s"
+      }}
+      onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
+      onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
+    />
+    <button
+      type="button"
+      onClick={() => setShowPassword(!showPassword)}
+      style={{
+        position: "absolute",
+        right: "12px",
+        top: "50%",
+        transform: "translateY(-50%)",
+        background: "#f5f5f5",
+        border: "none",
+        borderRadius: "50%",
+        width: "36px",
+        height: "36px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        color: "#5A0C28",
+        transition: "all 0.2s"
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = "#e0e0e0"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = "#f5f5f5"; }}
+    >
+      <i className={`fas fa-${showPassword ? "eye-slash" : "eye"}`}></i>
+    </button>
+  </div>
+</div>
 
-            {/* Confirmar Contraseña */}
-            <div>
-              <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
-                Confirmar Contraseña *
-              </label>
-              <input
-                type="password"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleFormChange}
-                placeholder="Confirmar contraseña"
-                required={!editingId || formData.password}
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  fontSize: "1rem",
-                  border: "1px solid #e0e0e0",
-                  borderRadius: "16px",
-                  outline: "none",
-                  transition: "border 0.2s, box-shadow 0.2s"
-                }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
-              />
-            </div>
+{/* Confirmar Contraseña */}
+<div>
+  <label style={{ display: "block", marginBottom: "8px", fontWeight: 600, color: "#5A0C28" }}>
+    Confirmar Contraseña *
+  </label>
+  <div style={{ position: "relative" }}>
+    <input
+      type={showConfirmPassword ? "text" : "password"}
+      name="confirmPassword"
+      value={formData.confirmPassword}
+      onChange={handleFormChange}
+      placeholder="Confirmar contraseña"
+      required={!editingId || formData.password}
+      style={{
+        width: "100%",
+        padding: "14px 50px 14px 16px",
+        fontSize: "1rem",
+        border: "1px solid #e0e0e0",
+        borderRadius: "16px",
+        outline: "none",
+        transition: "border 0.2s, box-shadow 0.2s"
+      }}
+      onFocus={(e) => { e.currentTarget.style.borderColor = "#D4AF37"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(212,175,55,0.1)"; }}
+      onBlur={(e) => { e.currentTarget.style.borderColor = "#e0e0e0"; e.currentTarget.style.boxShadow = "none"; }}
+    />
+    <button
+      type="button"
+      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+      style={{
+        position: "absolute",
+        right: "12px",
+        top: "50%",
+        transform: "translateY(-50%)",
+        background: "#f5f5f5",
+        border: "none",
+        borderRadius: "50%",
+        width: "36px",
+        height: "36px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        color: "#5A0C28",
+        transition: "all 0.2s"
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = "#e0e0e0"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = "#f5f5f5"; }}
+    >
+      <i className={`fas fa-${showConfirmPassword ? "eye-slash" : "eye"}`}></i>
+    </button>
+  </div>
+</div>
+
 
             {/* Rol */}
             <div>

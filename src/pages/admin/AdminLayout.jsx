@@ -15,6 +15,8 @@ import CarrerasEjecutivasAdmin from "./CarrerasEjecutivasAdmin/CarrerasEjecutiva
 import Noticias from "./noticias/Noticias";
 import "../../assets/styles/admin-design.css";
 
+import OfertaEducativaAdmin from "./ofertaeducativaAdmin";
+
 export default function AdminLayout() {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
@@ -213,11 +215,7 @@ export default function AdminLayout() {
               {[
                 { key: "dashboard", label: "Dashboard", icon: "fas fa-chart-line", crown: true },
                 { key: "contactos", label: "Contactos", icon: "fas fa-envelope" },
-                { key: "bachilleratos", label: "Bachilleratos", icon: "fas fa-graduation-cap" },
-                { key: "inscripciones", label: "Inscripciones por experiencia", icon: "fas fa-pencil-alt" },
-                { key: "ingles", label: "Inscripciones Inglés", icon: "fas fa-language" },
-                { key: "bach286", label: "Inscripciones Bachillerato 286", icon: "fas fa-book" },
-                { key: "carreras-exec", label: "Inscripciones Carreras Ejecutivas", icon: "fas fa-briefcase" },
+                  { key: "ofertaEducativa", label: "Oferta Educativa", icon: "fas fa-graduation-cap" }, // Nueva pestaña
                 ...(isAdmin
                   ? [
                       { key: "usuarios", label: "Usuarios", icon: "fas fa-users", crown: true },
@@ -267,11 +265,7 @@ export default function AdminLayout() {
             {/* Contenido por Tab - Aquí se renderizan los componentes ya rediseñados */}
             {activeTab === "dashboard" && <Dashboard />}
             {activeTab === "contactos" && <Contactos />}
-            {activeTab === "inscripciones" && <Inscripciones />}
-            {activeTab === "ingles" && <InglesInscripciones />}
-            {activeTab === "bach286" && <Bachillerato286Inscripciones />}
-            {activeTab === "carreras-exec" && <CarrerasEjecutivasInscripciones />}
-            {activeTab === "bachilleratos" && <Bachilleratos />}
+            {activeTab === "ofertaEducativa" && <OfertaEducativaAdmin />}
             {isAdmin && activeTab === "usuarios" && <Usuarios />}
             {isAdmin && activeTab === "noticias" && <Noticias />}
             {isAdmin && activeTab === "carreras" && <Carreras />}

@@ -4,6 +4,7 @@ import SharedHeader from "../../components/SharedHeader";
 import SharedFooter from "../../components/SharedFooter";
 import "../../assets/styles/global.css";
 import "../../assets/styles/ruta286.css";
+import ChatBot from "../../components/ChatBot";
 
 export default function Ruta286() {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -18,10 +19,9 @@ export default function Ruta286() {
     <div className="ruta286-container">
       <SharedHeader />
 
-      {/* HERO SECTION */}
       <section
         style={{
-          background: "linear-gradient(135deg, rgba(90, 12, 40, 0.95), rgba(157, 36, 73, 0.9))",
+          background: "linear-gradient(135deg,  #5A0C28, #8c1d40)",
           color: "white",
           padding: isMobile ? "80px 20px" : "100px 20px",
           textAlign: "center",
@@ -97,7 +97,6 @@ export default function Ruta286() {
         </div>
       </section>
 
-      {/* CONTENIDO PRINCIPAL */}
       <section
         style={{
           padding: isMobile ? "60px 20px" : "80px 20px",
@@ -105,7 +104,6 @@ export default function Ruta286() {
         }}
       >
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          {/*QUÉ ES LA RUTA 286? */}
           <div
             style={{
               background: "white",
@@ -175,7 +173,6 @@ export default function Ruta286() {
             </p>
           </div>
 
-          {/* BENEFICIOS PRINCIPALES */}
           <div style={{ marginBottom: "50px" }}>
             <h2
               style={{
@@ -319,7 +316,6 @@ export default function Ruta286() {
             </div>
           </div>
 
-          {/* ===== PROCESO DE HOMOLOGACIÓN ===== */}
           <div style={{ marginBottom: "50px" }}>
             <h2
               style={{
@@ -457,7 +453,6 @@ export default function Ruta286() {
             </div>
           </div>
 
-          {/* ===== CALL TO ACTION ===== */}
           <div
             style={{
               background: "linear-gradient(145deg, #5A0C28, #8c1d40)",
@@ -527,6 +522,7 @@ export default function Ruta286() {
           </div>
         </div>
       </section>
+<ChatBot />
 
       <SharedFooter />
     </div>

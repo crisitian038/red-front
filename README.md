@@ -36,7 +36,7 @@ Red Educativa es una plataforma completa de gestión educativa desarrollada con:
 ```bash
 Node.js >= 16
 npm >= 8
-Backend en http://localhost:8080 (ejecutándose)
+Backend en http://localhost:8081 (ejecutándose)
 ```
 
 ### Instalación
@@ -192,7 +192,7 @@ npm run preview   # Preview del build
 Crear archivo `.env.local`:
 
 ```bash
-VITE_API_URL=http://localhost:8080
+VITE_API_URL=http://localhost:8081
 VITE_ENV=development
 ```
 
@@ -212,7 +212,7 @@ VITE_ENV=development
 → Abre DevTools (F12) y ve a Console, busca errores rojos
 
 ### "Network Error"
-→ Backend no está corriendo. Verifica que esté en `http://localhost:8080`
+→ Backend no está corriendo. Verifica que esté en `http://localhost:8081`
 
 ### "Token not found"
 → Necesitas hacer login primero. Ve a `/login`

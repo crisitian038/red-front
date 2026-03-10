@@ -5,9 +5,6 @@
 
 import api from "./api";
 
-/**
- * Realizar GET seguro
- */
 export const apiGet = async (url, options = {}) => {
   try {
     const res = await api.get(url, options);
@@ -16,7 +13,7 @@ export const apiGet = async (url, options = {}) => {
       data: res.data,
     };
   } catch (error) {
-    console.error(`❌ Error en GET ${url}:`, error.message);
+    console.error(` Error en GET ${url}:`, error.message);
     return {
       success: false,
       error: error,
@@ -26,9 +23,6 @@ export const apiGet = async (url, options = {}) => {
   }
 };
 
-/**
- * Realizar POST seguro
- */
 export const apiPost = async (url, data = {}, options = {}) => {
   try {
     const res = await api.post(url, data, options);
@@ -37,7 +31,7 @@ export const apiPost = async (url, data = {}, options = {}) => {
       data: res.data,
     };
   } catch (error) {
-    console.error(`❌ Error en POST ${url}:`, error.message);
+    console.error(` Error en POST ${url}:`, error.message);
     return {
       success: false,
       error: error,
@@ -47,9 +41,6 @@ export const apiPost = async (url, data = {}, options = {}) => {
   }
 };
 
-/**
- * Realizar PUT seguro
- */
 export const apiPut = async (url, data = {}, options = {}) => {
   try {
     const res = await api.put(url, data, options);
@@ -58,7 +49,7 @@ export const apiPut = async (url, data = {}, options = {}) => {
       data: res.data,
     };
   } catch (error) {
-    console.error(`❌ Error en PUT ${url}:`, error.message);
+    console.error(` Error en PUT ${url}:`, error.message);
     return {
       success: false,
       error: error,
@@ -68,9 +59,6 @@ export const apiPut = async (url, data = {}, options = {}) => {
   }
 };
 
-/**
- * Realizar DELETE seguro
- */
 export const apiDelete = async (url, options = {}) => {
   try {
     const res = await api.delete(url, options);
@@ -79,7 +67,7 @@ export const apiDelete = async (url, options = {}) => {
       data: res.data,
     };
   } catch (error) {
-    console.error(`❌ Error en DELETE ${url}:`, error.message);
+    console.error(` Error en DELETE ${url}:`, error.message);
     return {
       success: false,
       error: error,
@@ -89,9 +77,7 @@ export const apiDelete = async (url, options = {}) => {
   }
 };
 
-/**
- * Normalizar respuesta de lista
- */
+
 export const normalizeListResponse = (data) => {
   if (Array.isArray(data)) {
     return data;
